@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Eyes on the farm</title>
+<meta name="claude:search" content="A farm-themed daily brain game. Each day has one short game, the same for everyone, and a new dressed-up animal friend to meet. Three games take turns: Quick Look, Gate Keeper and Hide and Seek, about visual speed, changing rules and spatial memory. Illustrated, with large buttons, in English, French, German, Italian and Slovak. Similar to daily puzzles such as Wordle and to brain training games.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lilita+One&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fffdf6,#17251d);--ink:light-dark(#22301f,#f4f1e2);--card:light-dark(#ffffff,#22362a);--line:light-dark(#22301f,#d9e2c8);--red:#b3261e;--grass:#7fb74e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 "Atkinson Hyperlegible",Verdana,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Lilita One","Trebuchet MS",sans-serif;font-weight:400;line-height:1.08;margin:0}
+h1{font-size:clamp(36px,8vw,52px)}h2{font-size:30px}h3{font-size:24px}p{margin:0}
+button{font:700 18px/1.2 "Atkinson Hyperlegible",Verdana,sans-serif;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:14px;min-height:52px;padding:10px 18px;cursor:pointer;touch-action:manipulation}
+button.go{background:var(--red);border-color:var(--red);color:#fff}
+button:focus-visible{outline:4px solid #1c6fd1;outline-offset:3px}
+svg{display:block}[hidden]{display:none!important}
+.wrap{max-width:1000px;margin:auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<main id="home">
+<style>
+.hero{background:linear-gradient(#a9dcf2,#e4f4e0 75%);color:#22301f;position:relative;overflow:hidden}
+.hero[data-sky=morning]{background:linear-gradient(#a8cdec,#ffd9b8 70%,#ffeccb)}
+.hero[data-sky=evening]{background:linear-gradient(#b9a3d6,#ffb27d 60%,#ffd9a0)}
+.hero[data-sky=night]{background:linear-gradient(#0d1636,#263a72 80%);color:#fff8e6}
+.hero .wrap{padding-top:28px;position:relative;z-index:1}
+.hero p{max-width:34em;margin-top:8px}
+.hero>svg{--h:clamp(130px,min(36vw,42svh),340px);height:var(--h);width:calc(var(--h)*2.9412);margin:-6px 0 0 50%;transform:translateX(-50%);overflow:visible}@media(max-width:600px){.hero>svg{--h:clamp(180px,30svh,215px)}}
+.pick{padding:28px 16px 36px;display:grid;gap:32px}
+.lang{float:right;display:flex;gap:2px;background:#fff5e0;border-radius:99px;padding:4px}
+.lang button{width:44px;height:44px;min-height:0;padding:0;border:0;border-radius:50%;background:none;color:#6b4423;font-size:16px}.lang button[aria-pressed=true]{background:#e0527f;color:#fff}
+@media(max-width:600px){.hero .wrap{padding-top:14px}.lang{float:none;width:fit-content;margin:0 0 12px auto}}
+.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px;margin:0}
+.three>div{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px;align-items:start}
+.three svg{width:76px;height:76px}.three .acts{margin-top:auto;display:flex;flex-wrap:wrap;gap:10px}
+</style>
+<div class="hero"><div class="wrap"><div class="lang" id="lang" role="group" aria-label="Language"></div><h1 id="h-title" lang="en">Eyes on the farm</h1><p id="h-intro">One short game a day, and a new animal friend to meet each time you play.</p></div>
+<svg viewBox="0 0 1000 340" preserveAspectRatio="xMidYMax slice" role="img" aria-label="A red barn and trees behind a white fence" id="scene"></svg></div>
+<div class="wrap pick">
+<style>
+#today{background:#ffd866;color:#22301f;border:3px solid #22301f;border-radius:24px;padding:20px;display:grid;grid-template-columns:minmax(0,1fr) clamp(120px,32%,250px);gap:6px 18px;align-items:center}
+#today .face svg{width:100%}#today .face.dark svg{filter:brightness(0);opacity:.82}
+#today .go{margin-top:14px}#today .open{display:inline-block;margin:14px 0 6px;background:var(--red);color:#fff;font-weight:700;text-decoration:none;border-radius:14px;padding:15px 20px;line-height:1.2}#today .open:focus-visible{outline:4px solid #1c6fd1;outline-offset:3px}#b-here{min-height:44px;font-size:16px}#today h3{margin-top:12px}#today .say{margin-top:4px}
+#today button:not(.go){background:#fff;color:#22301f;border-color:#22301f}
+.acts{display:flex;flex-wrap:wrap;gap:10px}
+.week{grid-column:1/-1;border-top:2px solid #22301f;margin-top:12px;padding-top:12px;font-weight:700;display:grid;gap:10px}
+.week ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;max-width:430px}.week li{text-align:center;font-size:15px;line-height:1.3}.week i{display:grid;place-items:center;aspect-ratio:1;border:2px solid #22301f;border-radius:50%;background:#fff;overflow:hidden;margin-top:3px}.week li.on i{background:#8fd07a;border:3px solid #17602a}.week li i svg{width:92%!important;filter:none!important;opacity:1!important}.week li.now i{outline:3px solid #22301f;outline-offset:2px}
+.week .all{flex-basis:100%}
+#s-pals{scroll-margin-top:12px}
+.meadow{position:relative;margin:14px 0;border:3px solid #22301f;border-radius:24px;overflow:hidden;padding:96px 10px 18px;color:#22301f;background:linear-gradient(#a9dcf2,#dff2ee 62px,#a9d67c 62px,#86bd55)}
+.meadow::before{content:"";position:absolute;left:0;right:0;top:46px;height:40px;background:linear-gradient(#0000 8px,#fff7e2 8px 15px,#0000 15px 24px,#fff7e2 24px 31px,#0000 31px),repeating-linear-gradient(90deg,#fff7e2 0 9px,#0000 9px 52px)}
+.meadow>svg{position:absolute;right:18px;top:3px;width:74px;height:74px}
+.meadow ul{position:relative;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:10px 4px}
+.meadow li{text-align:center;font-weight:700;font-size:16px;line-height:1.2}.meadow li:nth-child(even){padding-top:16px}
+.meadow li svg{width:min(100%,104px);margin:auto}.meadow small{display:block;font-size:14px;font-weight:400}
+.meadow li.spot-next i{display:grid;place-items:center;width:64px;height:64px;margin:22px auto 20px;border:3px dashed #22301f;border-radius:50%;font:400 34px/1 "Lilita One",sans-serif}
+.meadow li.new svg{animation:arrive 2.6s linear both}@keyframes arrive{0%{transform:translate(-95vw,0)}12%{transform:translate(-80vw,-22px)}24%{transform:translate(-64vw,0)}36%{transform:translate(-50vw,-22px)}48%{transform:translate(-36vw,0)}60%{transform:translate(-22vw,-22px)}72%{transform:translate(-10vw,0)}84%{transform:translate(-3vw,-26px)}92%,100%{transform:none}}
+.mine{margin-top:12px;grid-column:1/-1}.mine textarea{width:100%;font:16px/1.4 inherit;font-family:inherit;margin-top:6px;border:2px solid #22301f;border-radius:10px;padding:8px;background:#fff;color:#22301f}
+</style>
+<section id="tester" hidden></section>
+<section id="today"></section>
+<section id="s-pals"></section>
+<p id="played" hidden style="font-weight:700"></p>
+<section id="s-free"><h2 id="h-free"></h2><p id="h-free_d" style="margin:4px 0 14px"></p><div class="three" id="minis"></div></section>
+</div>
+</main>
+
+<main id="friends" hidden><div class="wrap" style="padding-block:14px 32px"><button id="b-home2"></button><h1 id="h-friends" style="margin-top:18px"></h1><p id="h-f_note" style="margin-top:8px"></p><div id="pals"></div><button id="b-more"></button></div></main>
+
+<main id="play" hidden>
+<style>
+#play{max-width:560px;margin:auto;padding:10px 16px 24px}
+.bar{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.bar button{min-height:46px;padding:6px 14px;font-size:16px}
+#count{font-weight:700;text-align:center}
+#sign{background:#f3d9a4;color:#2b1d10;border:3px solid #6b4423;border-radius:12px;min-height:76px;margin:10px 0;padding:8px 14px;display:flex;align-items:center;justify-content:center;gap:12px;font-weight:700;font-size:20px;line-height:1.25;text-align:center}
+#sign svg{width:54px;height:54px;flex:none}#sign.flip{background:#1d4e89;color:#fff;border-color:#0d2c52}
+#field{position:relative;aspect-ratio:1;background:radial-gradient(circle at 35% 25%,#98cb62,#78b048);border-radius:24px;border:3px solid #4d7a2b;overflow:hidden}
+#field>*{position:absolute}
+.spot{width:19%;height:19%;min-height:0;padding:0;border-radius:50%;background:#efd58c;border:3px solid #a67c2d;transform:translate(-50%,-50%);display:grid;place-items:center;color:#22301f}
+.spot svg,.mid svg{width:92%;height:92%}
+.spot:disabled{cursor:default;opacity:1}.spot:not(:disabled){border-color:#22301f;box-shadow:0 0 0 3px #fff}
+.spot.sel{background:#fff}.spot.good{box-shadow:0 0 0 6px #fff,0 0 0 10px #17602a}.spot.bad{box-shadow:0 0 0 6px #fff,0 0 0 10px var(--red)}
+.spot.bad::after{content:"✕";position:absolute;font:700 30px/1 sans-serif;color:var(--red)}
+.mid{left:50%;top:50%;width:31%;height:31%;transform:translate(-50%,-50%);border-radius:50%;background:#dcb98a;border:3px solid #8a6238;display:grid;place-items:center;font:700 34px/1 sans-serif;color:#2b1d10}
+.gate{left:10%;top:3%;width:80%;height:84%;display:grid;place-items:center}.gate svg{width:86%;height:86%}
+.rails{inset:auto 0 0;width:100%;height:26%}
+#yard{inset:3%;transition:transform 3s ease-in-out}
+#yard>button{position:absolute;width:23%;height:23%;min-height:0;padding:0;border-radius:18%;background:#8fc45a;border:2px solid #4d7a2b;display:grid;place-items:center;transition:transform 3s ease-in-out}
+#yard.fenced{inset:6%}#yard.fenced::before{content:"";position:absolute;left:-2%;right:-2%;top:-5.6%;height:4%;border-radius:6px;background:repeating-linear-gradient(90deg,#b3261e 0 9%,#7d1510 9% 10%)}#yard>button.sel{background:#fff8dc;border:4px solid #22301f}#yard>button.good{border:5px solid #17602a;background:#fff}#yard>button.bad{border:5px solid var(--red);background:#ffe1dc}
+#yard svg{width:88%;height:88%}#yard .peek{animation:peek 1.4s ease-in-out both}@keyframes peek{0%,100%{transform:translateY(45%) scale(.4);opacity:0}18%,80%{transform:none;opacity:1}}
+#ask{min-height:122px;margin-top:12px;display:flex;gap:12px;align-items:stretch;justify-content:center}
+#ask button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:20px}
+#ask button svg{width:64px;height:64px}#ask p{align-self:center;text-align:center;font-size:20px;font-weight:700}
+#stage.gk:not(.held) #sign{display:none}#stage.gk #field{margin-top:10px}
+#field .msg{left:4%;right:4%;bottom:4%;background:#fff;color:#22301f;border:4px solid #1d4e89;border-radius:14px;padding:12px;text-align:center;font-weight:700;font-size:21px;line-height:1.25;z-index:3}#field .msg.yes{border-color:#17602a}#field .msg.time{background:#b3261e;border-color:#7d1510;color:#fff;font-size:23px}
+#ask[data-tone] button{color:#fff;opacity:1;border-width:3px;font-size:22px}#ask[data-tone="0"] button{background:#6b4423;border-color:#3f2612}#ask[data-tone="1"] button{background:#1d4e89;border-color:#0d2c52}#ask[data-tone="2"] button{background:#3f3f46;border-color:#18181b}#ask[data-tone="3"] button{background:#7b2440;border-color:#4a1023}
+/* upright: the whole game fits one screen. Sideways or on a computer: field on the left, questions on the right */
+#field{width:min(100%,max(240px,100svh - 306px));margin-inline:auto}#stage.gk #field{width:min(100%,max(240px,100svh - 220px))}
+@media(min-aspect-ratio:1/1) and (min-width:600px){#play{max-width:1120px}#play:has(#stage:not([hidden])){padding-bottom:8px}
+#stage:not([hidden]){display:grid;grid-template-columns:auto minmax(220px,380px);grid-template-rows:auto 1fr;column-gap:28px;justify-content:center;margin-top:8px}
+#stage #field,#stage.gk #field{grid-row:1/3;width:min(56vw,max(230px,100svh - 82px));margin:0}#stage #sign{margin:0;align-self:start}#stage #ask{align-self:center;min-height:0;width:100%}
+#stage.gk #ask,#stage #ask{grid-column:2}#stage.gk:not(.held) #ask{grid-row:1/3}#ask button{min-height:110px}#ask #b-check{min-height:72px}
+#over.res{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);column-gap:36px;align-items:start}#over.res .hello{grid-row:1/9}#over.res>:not(.hello){grid-column:2}}
+@media(max-height:480px){.bar button{min-height:40px}#play{padding-top:6px}#ask button{min-height:84px}}
+@media(max-width:600px){#play{padding:8px 12px 12px}#sign{margin:8px 0;min-height:68px}#ask{min-height:112px;margin-top:10px}}
+#over{position:static;display:grid;gap:16px;padding:22px 0}
+#over .pics{display:flex;gap:12px}#over .pics svg{width:92px;height:92px}
+#over ul{margin:0;padding-left:22px;display:grid;gap:8px}
+#over dl{margin:0;display:grid;gap:2px}#over dt{margin-top:10px}#over dd{margin:0;font:400 40px/1.1 "Lilita One",sans-serif}
+#over .hello{background:#a9d67c;color:#22301f;border:3px solid #4d7a2b;border-radius:24px;padding:14px;text-align:center}#over .hello svg{width:min(230px,70%);margin:auto;animation:hop .9s cubic-bezier(.3,1.6,.6,1) both}@keyframes hop{from{transform:translateY(60%) scale(.5);opacity:0}}#over .prev{font-weight:700;margin-top:6px}
+.past{--was:light-dark(#aab79d,#5f7566);--now:light-dark(#17602a,#8fd07a);margin-top:12px}.past ol{list-style:none;margin:0;padding:0;display:flex;gap:10px;align-items:flex-end;max-width:440px;border-bottom:0}
+.past li{flex:1 1 0;max-width:72px;text-align:center;font-size:14px;line-height:1.25}.past i{display:block;background:var(--was);border-radius:4px 4px 0 0;margin:3px auto 4px;width:70%}.past li:last-child{font-weight:700}.past li:last-child i{background:var(--now)}.past p{font-size:16px;margin-top:8px}
+#over .acts{display:flex;flex-wrap:wrap;gap:12px}
+</style>
+<div class="bar"><button id="b-quit"></button><span id="count"></span><button id="b-pause"></button></div>
+<div id="stage"><div id="sign" role="status" aria-live="polite"></div><div id="field"></div><div id="ask"></div></div>
+<div id="over" hidden></div>
+</main>
+
+<script>
+{
+const $=i=>document.getElementById(i),K='#33241c';
+/* ---------- words: English, French, German, Italian, Slovak ---------- */
+const LANGS=[['en','English'],['fr','Français'],['de','Deutsch'],['it','Italiano'],['sk','Slovenčina']];
+const W={
+sp1:['Tomorrow?','Demain ?','Morgen?','Domani?','Zajtra?'],
+sp0:['Today?','Aujourd’hui ?','Heute?','Oggi?','Dnes?'],
+follow:['Follow {0} to the farm','Suivre {0} à la ferme','Mit {0} auf den Hof','Seguire {0} alla fattoria','Ísť na farmu: {0}'],
+alldays:['Days you have played in total: {0}','Jours joués au total : {0}','Gespielte Tage insgesamt: {0}','Giorni giocati in totale: {0}','Odohrané dni spolu: {0}'],
+here:['Play here instead','Jouer ici','Lieber hier spielen','Gioca qui','Hrať radšej tu'],
+own_win:['The game opens in its own window.','Le jeu s’ouvre dans sa propre fenêtre.','Das Spiel öffnet sich in einem eigenen Fenster.','Il gioco si apre in una finestra separata.','Hra sa otvorí vo vlastnom okne.'],
+played:['Games played by everyone: {0}','Parties jouées par tous : {0}','Spiele aller Teilnehmenden: {0}','Partite giocate da tutti: {0}','Hry odohrané všetkými: {0}'],
+wrong:['Not quite. Answer: {0}','Pas tout à fait. Réponse : {0}','Nicht ganz. Antwort: {0}','Non proprio. Risposta: {0}','Nie celkom. Odpoveď: {0}'],
+r_d:['Later come eggs to remember, a white duck to ignore and a sign that changes.','Viennent ensuite des œufs à mémoriser, un canard blanc à ignorer et un panneau qui change.','Später kommen Eier zum Merken, eine weisse Ente zum Ignorieren und ein wechselndes Schild dazu.','Poi arrivano uova da ricordare, un’anatra bianca da ignorare e un cartello che cambia.','Neskôr pribudnú vajcia na zapamätanie, biela kačka, ktorú treba ignorovať, a meniaca sa tabuľa.'],
+c_num:['Your last games: the taller the bar, the more piglets you found.','Vos dernières parties : plus la barre est haute, plus vous avez trouvé de porcelets.','Ihre letzten Spiele: je höher der Balken, desto mehr Ferkel haben Sie gefunden.','Le Sue ultime partite: più alta è la barra, più maialini ha trovato.','Vaše posledné hry: čím vyšší stĺpec, tým viac nájdených prasiatok.'],
+c_time:['Your last games: the taller the bar, the quicker you were.','Vos dernières parties : plus la barre est haute, plus vous étiez rapide.','Ihre letzten Spiele: je höher der Balken, desto schneller waren Sie.','Le Sue ultime partite: più alta è la barra, maggiore è la velocità.','Vaše posledné hry: čím vyšší stĺpec, tým rýchlejšie to bolo.'],
+c_less:['Last time: {0}. Your best: {1}. Results go up and down from day to day.','La dernière fois : {0}. Votre record : {1}. Les résultats varient d’un jour à l’autre.','Letztes Mal: {0}. Ihr Bestwert: {1}. Ergebnisse schwanken von Tag zu Tag.','L’ultima volta: {0}. Il Suo record: {1}. I risultati variano di giorno in giorno.','Naposledy: {0}. Váš rekord: {1}. Výsledky sa zo dňa na deň menia.'],
+c_same:['About the same as last time ({0}). Your best: {1}','À peu près comme la dernière fois ({0}). Votre record : {1}','Etwa wie letztes Mal ({0}). Ihr Bestwert: {1}','Più o meno come l’ultima volta ({0}). Il Suo record: {1}','Približne ako naposledy ({0}). Váš rekord: {1}'],
+c_better:['Better than last time ({0}). Your best: {1}','Mieux que la dernière fois ({0}). Votre record : {1}','Besser als letztes Mal ({0}). Ihr Bestwert: {1}','Meglio dell’ultima volta ({0}). Il Suo record: {1}','Lepšie ako naposledy ({0}). Váš rekord: {1}'],
+c_best:['Your best so far! Last time: {0}','Votre record ! La dernière fois : {0}','Ihr bisher bestes Ergebnis! Letztes Mal: {0}','Il Suo miglior risultato finora! L’ultima volta: {0}','Váš doteraz najlepší výsledok! Naposledy: {0}'],
+c_first:['This is your starting point. Next time you will see how you compare.','C’est votre point de départ. La prochaine fois, vous pourrez comparer.','Das ist Ihr Ausgangspunkt. Beim nächsten Mal sehen Sie den Vergleich.','Questo è il Suo punto di partenza. La prossima volta vedrà il confronto.','Toto je váš východiskový bod. Nabudúce uvidíte porovnanie.'],
+today:['Today on the farm','Aujourd’hui à la ferme','Heute auf dem Hof','Oggi in fattoria','Dnes na farme'],
+d_play:['Play today’s game','Jouer au jeu du jour','Heutiges Spiel starten','Gioca al gioco di oggi','Hrať dnešnú hru'],
+d_meet:['Meet {0}!','Voici {0} !','Das ist {0}!','Ecco {0}!','Toto je {0}!'],
+d_next:['Tomorrow’s game: <b>“{0}”</b>. A new friend will be waiting.','Le jeu de demain : <b>« {0} »</b>. Un nouvel ami vous attendra.','Das Spiel von morgen: <b>«{0}»</b>. Ein neuer Freund wartet auf Sie.','Il gioco di domani: <b>«{0}»</b>. Un nuovo amico La aspetterà.','Zajtrajšia hra: <b>„{0}“</b>. Bude vás čakať nový kamarát.'],
+d_level:['Today starts close to the level you reached last time.','Aujourd’hui commence près du niveau atteint la dernière fois.','Heute beginnt es nahe dem Niveau vom letzten Mal.','Oggi si parte vicino al livello raggiunto l’ultima volta.','Dnes sa začína blízko úrovne, ktorú ste dosiahli naposledy.'],
+week:['Days played this week: {0}','Jours joués cette semaine : {0}','Gespielte Tage diese Woche: {0}','Giorni giocati questa settimana: {0}','Odohrané dni tento týždeň: {0}'],
+share:['Share my results','Partager mes résultats','Ergebnisse teilen','Condividi i miei risultati','Zdieľať moje výsledky'],
+copied:['Copied. Paste it into a message.','Copié. Collez-le dans un message.','Kopiert. Fügen Sie es in eine Nachricht ein.','Copiato. Lo incolli in un messaggio.','Skopírované. Vložte to do správy.'],
+bymark:['Select this text and copy it:','Sélectionnez ce texte et copiez-le :','Markieren und kopieren Sie diesen Text:','Selezioni questo testo e lo copi:','Označte tento text a skopírujte ho:'],
+friends:['My farm','Ma ferme','Mein Hof','La mia fattoria','Moja farma'],
+f_none:['Play today’s game to meet your first friend.','Jouez au jeu du jour pour rencontrer votre premier ami.','Spielen Sie das heutige Spiel und lernen Sie den ersten Freund kennen.','Giochi al gioco di oggi per incontrare il primo amico.','Zahrajte si dnešnú hru a spoznajte prvého kamaráta.'],
+f_all:['See everyone ({0})','Voir tout le monde ({0})','Alle ansehen ({0})','Vedi tutti ({0})','Zobraziť všetkých ({0})'],
+f_note:['You meet one new friend on each day you play. Missing a day costs nothing. Your friends are saved in this browser only.','Vous rencontrez un nouvel ami chaque jour où vous jouez. Manquer un jour ne fait rien perdre. Vos amis sont enregistrés dans ce navigateur uniquement.','An jedem Tag, an dem Sie spielen, lernen Sie einen neuen Freund kennen. Ein verpasster Tag kostet nichts. Ihre Freunde sind nur in diesem Browser gespeichert.','Ogni giorno in cui gioca incontra un nuovo amico. Saltare un giorno non toglie nulla. Gli amici sono salvati solo in questo browser.','Každý deň, keď hráte, spoznáte nového kamaráta. Vynechaný deň nič nestojí. Kamaráti sú uložení iba v tomto prehliadači.'],
+more:['Show more','Afficher plus','Mehr anzeigen','Mostra altri','Zobraziť viac'],
+free:['Play as often as you like','Jouez autant que vous voulez','Spielen, so oft Sie möchten','Giochi quanto vuole','Hrajte, koľko chcete'],
+free_d:['The full games, with nothing to win or lose.','Les jeux complets, sans rien à gagner ni à perdre.','Die vollständigen Spiele, ohne Gewinn oder Verlust.','I giochi completi, senza nulla da vincere o perdere.','Celé hry, v ktorých sa nič nevyhráva ani neprehráva.'],
+home:['Back to the farm','Retour à la ferme','Zurück zum Hof','Torna alla fattoria','Späť na farmu'],
+kinds:['Pig|Cow|Sheep|Goat|Hen|Duck|Turkey|Rabbit|Dog|Cat|Donkey','Cochon|Vache|Mouton|Chèvre|Poule|Canard|Dindon|Lapin|Chien|Chat|Âne','Schwein|Kuh|Schaf|Ziege|Huhn|Ente|Truthahn|Kaninchen|Hund|Katze|Esel','Maiale|Mucca|Pecora|Capra|Gallina|Anatra|Tacchino|Coniglio|Cane|Gatto|Asino','Prasa|Krava|Ovca|Koza|Sliepka|Kačka|Moriak|Králik|Pes|Mačka|Somár'],
+p_res:['Piglets found','Porcelets trouvés','Gefundene Ferkel','Maialini trovati','Nájdené prasiatka'],
+p_some:['Piglets found: {0} of {1}. The others are ringed in green.','Porcelets trouvés : {0} sur {1}. Les autres sont entourés en vert.','Gefundene Ferkel: {0} von {1}. Die anderen sind grün umrandet.','Maialini trovati: {0} di {1}. Gli altri sono cerchiati di verde.','Nájdené prasiatka: {0} z {1}. Ostatné majú zelený okraj.'],
+p_every:['Found them all!','Tous trouvés !','Alle gefunden!','Trovati tutti!','Všetky nájdené!'],
+p_check:['Look here','Chercher ici','Hier nachsehen','Cerca qui','Pozrieť sa sem'],
+t_h:['<ul><li>Watch where the piglet hides. One side of the field has a red fence.</li><li>The field then makes a slow quarter turn, and the fence turns with it.</li><li>Find the piglet. Another joins in only after two perfect rounds in a row.</li></ul>','<ul><li>Regardez où le porcelet se cache. Un côté du pré a une clôture rouge.</li><li>Le pré fait ensuite lentement un quart de tour, et la clôture tourne avec lui.</li><li>Retrouvez le porcelet. Un autre le rejoint seulement après deux manches sans faute de suite.</li></ul>','<ul><li>Beobachten Sie, wo sich das Ferkel versteckt. Auf einer Seite der Wiese steht ein roter Zaun.</li><li>Dann macht die Wiese langsam eine Vierteldrehung, und der Zaun dreht sich mit.</li><li>Finden Sie das Ferkel. Ein weiteres kommt erst nach zwei fehlerfreien Runden in Folge dazu.</li></ul>','<ul><li>Guardi dove si nasconde il maialino. Un lato del prato ha un recinto rosso.</li><li>Poi il prato fa lentamente un quarto di giro e il recinto gira con lui.</li><li>Ritrovi il maialino. Un altro si aggiunge solo dopo due turni perfetti di fila.</li></ul>','<ul><li>Sledujte, kde sa prasiatko schová. Na jednej strane lúky je červený plot.</li><li>Lúka sa potom pomaly otočí o štvrtinu a plot sa otočí s ňou.</li><li>Nájdite prasiatko. Ďalšie pribudne až po dvoch kolách bez chyby za sebou.</li></ul>'],
+opts:['Hat|No hat|Glasses|No glasses|Horns|No horns|Brown|White','Chapeau|Sans chapeau|Lunettes|Sans lunettes|Cornes|Sans cornes|Brun|Blanc','Hut|Kein Hut|Brille|Keine Brille|Hörner|Keine Hörner|Braun|Weiss','Cappello|Senza cappello|Occhiali|Senza occhiali|Corna|Senza corna|Marrone|Bianco','Klobúk|Bez klobúka|Okuliare|Bez okuliarov|Rohy|Bez rohov|Hnedá|Biela'],
+title:Array(5).fill('Eyes on the farm'),/* the name stays English in every language */
+intro:['One short game a day, and a new animal friend to meet each time you play.','Un petit jeu par jour, et un nouvel ami animal à rencontrer à chaque fois.','Jeden Tag ein kurzes Spiel, und jedes Mal ein neuer Tierfreund.','Un breve gioco al giorno, e ogni volta un nuovo amico animale da incontrare.','Každý deň jedna krátka hra a zakaždým nový zvierací kamarát.'],
+lang:['Language','Langue','Sprache','Lingua','Jazyk'],
+quick:['Quick Look','Coup d’œil','Schneller Blick','Colpo d’occhio','Rýchly pohľad'],
+gate:['Gate Keeper','Gardien du portail','Torwache','Guardiano del cancello','Strážca brány'],
+eggs:['Hide and Seek','Cache-cache','Versteckspiel','Nascondino','Schovávačka'],
+quick_d:['Visual speed and divided attention. Hard adds eggs to remember, a duck to ignore and a sign that changes.','Vitesse visuelle et attention partagée. Le niveau difficile ajoute des œufs à mémoriser, un canard à ignorer et un panneau qui change.','Visuelles Tempo und geteilte Aufmerksamkeit. Bei «Schwer» kommen Eier zum Merken, eine Ente zum Ignorieren und ein wechselndes Schild dazu.','Velocità visiva e attenzione divisa. Il livello difficile aggiunge uova da ricordare, un’anatra da ignorare e un cartello che cambia.','Zraková rýchlosť a rozdelená pozornosť. Ťažká úroveň pridáva vajcia na zapamätanie, kačku, ktorú treba ignorovať, a meniacu sa tabuľu.'],
+gate_d:['Switching rules and holding back.','Changer de règle et savoir se retenir.','Regeln wechseln und sich zurückhalten.','Cambiare regola e sapersi trattenere.','Striedanie pravidiel a sebaovládanie.'],
+eggs_d:['Spatial memory: find the hiding piglets. On Hard, the field turns before you look.','Mémoire spatiale : trouvez les porcelets cachés. Au niveau difficile, le pré tourne avant la recherche.','Räumliches Gedächtnis: Finden Sie die versteckten Ferkel. Bei «Schwer» dreht sich die Wiese vor der Suche.','Memoria spaziale: trovi i maialini nascosti. Al livello difficile il prato gira prima della ricerca.','Priestorová pamäť: nájdite schované prasiatka. Na ťažkej úrovni sa lúka pred hľadaním otočí.'],
+easy:['Easy','Facile','Leicht','Facile','Ľahká'],hard:['Hard','Difficile','Schwer','Difficile','Ťažká'],
+play:['Play','Jouer','Spielen','Gioca','Hrať'],
+back:['Back','Retour','Zurück','Indietro','Späť'],pause:['Pause','Pause','Pause','Pausa','Pauza'],
+on:['Carry on','Continuer','Weiter','Continua','Pokračovať'],start:['Start','Commencer','Starten','Inizia','Začať'],
+pausing:['Pausing after this one','Pause après celui-ci','Pause nach dieser Runde','Pausa dopo questo','Pauza po tomto kole'],
+paused:['Paused. Press Carry on when you like.','En pause. Appuyez sur Continuer quand vous voulez.','Pause. Drücken Sie «Weiter», wenn Sie bereit sind.','In pausa. Prema Continua quando vuole.','Pauza. Stlačte Pokračovať, keď budete chcieť.'],
+done:['Finished','Terminé','Fertig','Finito','Hotovo'],well:['Well done!','Bravo !','Gut gemacht!','Ben fatto!','Výborne!'],
+again:['Play again','Rejouer','Noch einmal','Gioca ancora','Hrať znova'],other:['Choose another game','Choisir un autre jeu','Anderes Spiel wählen','Scegli un altro gioco','Vybrať inú hru'],
+tryhard:['Try the hard level','Essayer le niveau difficile','Schweres Level versuchen','Prova il livello difficile','Skúsiť ťažkú úroveň'],
+practice:['Practice','Essai','Probe','Prova','Skúška'],
+c_look:['Look {0} of {1}','Coup d’œil {0} sur {1}','Blick {0} von {1}','Sguardo {0} di {1}','Pohľad {0} z {1}'],
+c_gate:['Animal {0} of {1}','Animal {0} sur {1}','Tier {0} von {1}','Animale {0} di {1}','Zviera {0} z {1}'],
+c_egg:['Round {0} of {1}','Manche {0} sur {1}','Runde {0} von {1}','Turno {0} di {1}','Kolo {0} z {1}'],
+mid:['Look at the middle','Regardez au centre','Schauen Sie in die Mitte','Guardi al centro','Pozerajte sa do stredu'],
+f_hen:['Find the brown hen','Trouvez la poule brune','Finden Sie das braune Huhn','Trovi la gallina marrone','Nájdite hnedú sliepku'],
+f_duck:['Find the white duck','Trouvez le canard blanc','Finden Sie die weisse Ente','Trovi l’anatra bianca','Nájdite bielu kačku'],
+w_hen:['Where was the brown hen? Tap the nest.','Où était la poule brune ? Touchez le nid.','Wo war das braune Huhn? Tippen Sie auf das Nest.','Dov’era la gallina marrone? Tocchi il nido.','Kde bola hnedá sliepka? Ťuknite na hniezdo.'],
+w_duck:['Where was the white duck? Tap the nest.','Où était le canard blanc ? Touchez le nid.','Wo war die weisse Ente? Tippen Sie auf das Nest.','Dov’era l’anatra bianca? Tocchi il nido.','Kde bola biela kačka? Ťuknite na hniezdo.'],
+which:['Which pig was in the middle?','Quel cochon était au centre ?','Welches Schwein war in der Mitte?','Quale maiale era al centro?','Ktoré prasa bolo v strede?'],
+plain:['Plain','Uni','Einfarbig','Tinta unita','Jednofarebné'],spotted:['Spotted','Tacheté','Gefleckt','A macchie','Škvrnité'],
+both:['Both right!','Tout juste !','Beides richtig!','Tutto giusto!','Oboje správne!'],
+okpig:['Right pig. The bird was in the ringed nest.','Bon cochon. L’oiseau était dans le nid cerclé.','Richtiges Schwein. Der Vogel war im umrandeten Nest.','Maiale giusto. L’uccello era nel nido cerchiato.','Správne prasa. Vták bol v zakrúžkovanom hniezde.'],
+was0:['Right nest. The pig was plain.','Bon nid. Le cochon était uni.','Richtiges Nest. Das Schwein war einfarbig.','Nido giusto. Il maiale era a tinta unita.','Správne hniezdo. Prasa bolo jednofarebné.'],
+was1:['Right nest. The pig was spotted.','Bon nid. Le cochon était tacheté.','Richtiges Nest. Das Schwein war gefleckt.','Nido giusto. Il maiale era a macchie.','Správne hniezdo. Prasa bolo škvrnité.'],
+no:['Not this time. Here is what was there.','Pas cette fois. Voici ce qu’il y avait.','Diesmal nicht. Das war zu sehen.','Non stavolta. Ecco che cosa c’era.','Tentoraz nie. Toto tam bolo.'],
+anegg:['An egg! Remember this nest.','Un œuf ! Retenez ce nid.','Ein Ei! Merken Sie sich dieses Nest.','Un uovo! Ricordi questo nido.','Vajce! Zapamätajte si toto hniezdo.'],
+collect:['Collect the eggs: tap {0} nests','Ramassez les œufs : touchez {0} nids','Eier einsammeln: Tippen Sie auf {0} Nester','Raccolga le uova: tocchi {0} nidi','Pozbierajte vajcia: ťuknite na {0} hniezda'],
+check:['Check my basket','Vérifier mon panier','Korb prüfen','Controlla il cestino','Skontrolovať košík'],
+chosen:['{0} of {1} chosen. Tap again to undo.','{0} sur {1} choisis. Touchez à nouveau pour annuler.','{0} von {1} gewählt. Nochmals tippen zum Aufheben.','{0} di {1} scelti. Tocchi di nuovo per annullare.','Vybrané: {0} z {1}. Ďalším ťuknutím zrušíte.'],
+every:['Every egg found!','Tous les œufs trouvés !','Alle Eier gefunden!','Tutte le uova trovate!','Všetky vajcia nájdené!'],
+some:['Eggs found: {0} of {1}. See the green rings.','Œufs trouvés : {0} sur {1}. Voyez les cadres verts.','Gefundene Eier: {0} von {1}. Siehe grüne Ringe.','Uova trovate: {0} di {1}. Vede i cerchi verdi.','Nájdené vajcia: {0} z {1}. Pozrite zelené krúžky.'],
+q_h:['<ul><li>Look at the middle. A pig and a hen appear for a moment.</li><li>Say which pig it was, plain or spotted.</li><li>Tap the nest where the hen was.</li></ul><p>It speeds up when you are right and slows down when you are not. Halfway through, bushes grow around the hen. The first go is slow, for practice.</p>','<ul><li>Regardez au centre. Un cochon et une poule apparaissent un instant.</li><li>Dites quel cochon c’était : uni ou tacheté.</li><li>Touchez le nid où était la poule.</li></ul><p>Le jeu accélère quand vous avez juste et ralentit sinon. À mi-parcours, des buissons poussent autour de la poule. Le premier tour est lent, pour essayer.</p>','<ul><li>Schauen Sie in die Mitte. Ein Schwein und ein Huhn erscheinen kurz.</li><li>Sagen Sie, welches Schwein es war: einfarbig oder gefleckt.</li><li>Tippen Sie auf das Nest, in dem das Huhn war.</li></ul><p>Bei richtigen Antworten wird es schneller, sonst langsamer. Nach der Hälfte wachsen Büsche um das Huhn. Die erste Runde ist langsam, zum Üben.</p>','<ul><li>Guardi al centro. Un maiale e una gallina appaiono per un attimo.</li><li>Dica quale maiale era: a tinta unita o a macchie.</li><li>Tocchi il nido dove era la gallina.</li></ul><p>Il gioco accelera quando risponde bene e rallenta quando sbaglia. A metà crescono cespugli attorno alla gallina. Il primo giro è lento, per provare.</p>','<ul><li>Pozerajte sa do stredu. Na chvíľu sa objaví prasa a sliepka.</li><li>Povedzte, ktoré prasa to bolo: jednofarebné alebo škvrnité.</li><li>Ťuknite na hniezdo, kde bola sliepka.</li></ul><p>Pri správnych odpovediach sa hra zrýchli, inak spomalí. V polovici vyrastú okolo sliepky kríky. Prvé kolo je pomalé, na vyskúšanie.</p>'],
+r_h:['<p>This starts like the easy level: name the pig in the middle, then tap the hen’s nest. Then come eggs to remember, a duck to ignore and a sign that changes.</p><p>The first go is slow, for practice.</p>','<p>Cela commence comme le niveau facile : nommez le cochon au centre, puis touchez le nid de la poule. Viennent ensuite des œufs à mémoriser, un canard à ignorer et un panneau qui change.</p><p>Le premier tour est lent, pour essayer.</p>','<p>Es beginnt wie das leichte Level: das Schwein in der Mitte nennen, dann auf das Nest des Huhns tippen. Danach kommen Eier zum Merken, eine Ente zum Ignorieren und ein wechselndes Schild dazu.</p><p>Die erste Runde ist langsam, zum Üben.</p>','<p>Comincia come il livello facile: dica quale maiale è al centro, poi tocchi il nido della gallina. Poi arrivano uova da ricordare, un’anatra da ignorare e un cartello che cambia.</p><p>Il primo giro è lento, per provare.</p>','<p>Začína sa ako ľahká úroveň: určite prasa v strede a potom ťuknite na hniezdo sliepky. Neskôr pribudnú vajcia na zapamätanie, kačka, ktorú treba ignorovať, a meniaca sa tabuľa.</p><p>Prvé kolo je pomalé, na vyskúšanie.</p>'],
+s1:['Now with eggs','Maintenant avec des œufs','Jetzt mit Eiern','Ora con le uova','Teraz s vajcami'],
+s1h:['Each bird now leaves an egg. After three birds, collect the eggs from memory.','Chaque oiseau laisse maintenant un œuf. Après trois oiseaux, ramassez les œufs de mémoire.','Jeder Vogel legt nun ein Ei. Nach drei Vögeln sammeln Sie die Eier aus dem Gedächtnis ein.','Ora ogni uccello lascia un uovo. Dopo tre uccelli, raccolga le uova a memoria.','Každý vták teraz zanechá vajce. Po troch vtákoch pozbierajte vajcia spamäti.'],
+s2:['A duck joins in','Un canard s’invite','Eine Ente kommt dazu','Arriva un’anatra','Pridáva sa kačka'],
+s2h:['Keep looking for the brown hen. Ignore the white duck.','Cherchez toujours la poule brune. Ignorez le canard blanc.','Suchen Sie weiter das braune Huhn. Ignorieren Sie die weisse Ente.','Continui a cercare la gallina marrone. Ignori l’anatra bianca.','Hľadajte ďalej hnedú sliepku. Bielu kačku ignorujte.'],
+s3:['Watch the sign','Surveillez le panneau','Achten Sie auf das Schild','Attenzione al cartello','Sledujte tabuľu'],
+s3h:['Now the sign changes. It tells you which bird to find: hen or duck.','Le panneau change maintenant. Il indique quel oiseau trouver : poule ou canard.','Jetzt wechselt das Schild. Es sagt, welcher Vogel gesucht ist: Huhn oder Ente.','Ora il cartello cambia. Indica quale uccello trovare: gallina o anatra.','Tabuľa sa teraz mení. Určuje, ktorého vtáka hľadať: sliepku alebo kačku.'],
+s4:['Last stretch','Dernière ligne droite','Endspurt','Ultimo tratto','Posledný úsek'],
+s4h:['Same again, with four eggs to remember.','La même chose, avec quatre œufs à mémoriser.','Noch einmal dasselbe, mit vier Eiern zum Merken.','Ancora lo stesso, con quattro uova da ricordare.','To isté ešte raz, so štyrmi vajcami na zapamätanie.'],
+res_both:['Looks with both answers right','Coups d’œil avec deux bonnes réponses','Blicke mit zwei richtigen Antworten','Sguardi con entrambe le risposte giuste','Pohľady s oboma správnymi odpoveďami'],
+res_eggs:['Eggs collected','Œufs ramassés','Eingesammelte Eier','Uova raccolte','Pozbierané vajcia'],
+res_fast:['Shortest look you needed to spot both animals','Temps le plus court qu’il vous a fallu pour voir les deux animaux','Kürzester Blick, in dem Sie beide Tiere erkannt haben','Sguardo più breve con cui ha visto entrambi gli animali','Najkratší pohľad, pri ktorom ste spoznali obe zvieratá'],
+of:['{0} of {1}','{0} sur {1}','{0} von {1}','{0} di {1}','{0} z {1}'],
+notyet:['Not yet','Pas encore','Noch keiner','Non ancora','Zatiaľ nič'],
+g_h:['<ul><li>Look at the two buttons. They ask about a <b>hat</b>, <b>glasses</b>, <b>horns</b> or <b>colour</b>, and they change as you play.</li><li>Press the right one before time runs out.</li><li>If the goat comes, press nothing. She will wander off by herself.</li></ul>','<ul><li>Regardez les deux boutons. Ils parlent du <b>chapeau</b>, des <b>lunettes</b>, des <b>cornes</b> ou de la <b>couleur</b>, et ils changent en cours de jeu.</li><li>Appuyez sur le bon avant la fin du temps.</li><li>Si la chèvre arrive, n’appuyez sur rien. Elle repartira toute seule.</li></ul>','<ul><li>Schauen Sie auf die zwei Knöpfe. Es geht um <b>Hut</b>, <b>Brille</b>, <b>Hörner</b> oder <b>Farbe</b>, und sie wechseln während des Spiels.</li><li>Drücken Sie den richtigen, bevor die Zeit um ist.</li><li>Kommt die Ziege, drücken Sie nichts. Sie geht von selbst wieder.</li></ul>','<ul><li>Guardi i due pulsanti. Riguardano <b>cappello</b>, <b>occhiali</b>, <b>corna</b> o <b>colore</b> e cambiano durante il gioco.</li><li>Prema quello giusto prima che scada il tempo.</li><li>Se arriva la capra, non prema nulla. Se ne andrà da sola.</li></ul>','<ul><li>Pozrite sa na dve tlačidlá. Týkajú sa <b>klobúka</b>, <b>okuliarov</b>, <b>rohov</b> alebo <b>farby</b> a počas hry sa menia.</li><li>Stlačte správne skôr, než vyprší čas.</li><li>Ak príde koza, nestláčajte nič. Odíde sama.</li></ul>'],
+held:['Well held! The goat has wandered off.','Bien retenu ! La chèvre est repartie.','Gut abgewartet! Die Ziege ist weitergezogen.','Bravo, ha aspettato! La capra se n’è andata.','Dobre ste vydržali! Koza odišla.'],
+right:['Right!','Juste !','Richtig!','Giusto!','Správne!'],
+oops:['That was the goat. Press nothing.','C’était la chèvre. N’appuyez sur rien.','Das war die Ziege. Nichts drücken.','Era la capra. Non prema nulla.','To bola koza. Nestláčajte nič.'],
+late:['Time is up! Answer: {0}','Temps écoulé ! Réponse : {0}','Die Zeit ist um! Antwort: {0}','Tempo scaduto! Risposta: {0}','Čas vypršal! Odpoveď: {0}'],
+res_sort:['Animals sorted correctly','Animaux bien triés','Richtig sortierte Tiere','Animali smistati correttamente','Správne roztriedené zvieratá'],
+res_goat:['Goats you waited for','Chèvres laissées passer','Abgewartete Ziegen','Capre lasciate passare','Kozy, pri ktorých ste počkali'],
+res_time:['Your typical answer time','Votre temps de réponse typique','Ihre typische Antwortzeit','Il Suo tempo di risposta tipico','Váš typický čas odpovede'],
+e_h:['<ul><li>Watch where each piglet hides.</li><li>Then tap those places, in any order.</li><li>You start with one piglet. Find them all and one more joins in.</li></ul>','<ul><li>Regardez où chaque porcelet se cache.</li><li>Touchez ensuite ces endroits, dans n’importe quel ordre.</li><li>Vous commencez avec un porcelet. Si vous les trouvez tous, un autre les rejoint.</li></ul>','<ul><li>Beobachten Sie, wo sich jedes Ferkel versteckt.</li><li>Tippen Sie dann auf diese Stellen, in beliebiger Reihenfolge.</li><li>Sie beginnen mit einem Ferkel. Finden Sie alle, kommt eines dazu.</li></ul>','<ul><li>Guardi dove si nasconde ogni maialino.</li><li>Poi tocchi quei posti, in qualsiasi ordine.</li><li>Si comincia con un maialino. Se li trova tutti, se ne aggiunge uno.</li></ul>','<ul><li>Sledujte, kde sa každé prasiatko schová.</li><li>Potom ťuknite na tieto miesta v ľubovoľnom poradí.</li><li>Začínate s jedným prasiatkom. Ak nájdete všetky, pribudne ďalšie.</li></ul>'],
+watch:['Watch them hide. Piglets: {0}','Regardez-les se cacher. Porcelets : {0}','Schauen Sie, wo sie sich verstecken. Ferkel: {0}','Guardi dove si nascondono. Maialini: {0}','Sledujte, kde sa schovajú. Prasiatka: {0}'],
+turn:['The field is turning. Follow the red fence.','Le pré tourne. Suivez la clôture rouge.','Die Wiese dreht sich. Folgen Sie dem roten Zaun.','Il prato gira. Segua il recinto rosso.','Lúka sa otáča. Sledujte červený plot.'],
+where:['Piglets to find: {0}','Porcelets à trouver : {0}','Gesuchte Ferkel: {0}','Maialini da trovare: {0}','Hľadané prasiatka: {0}'],
+res_best:['Most piglets in a perfect round','Plus de porcelets en une manche sans faute','Meiste Ferkel in einer fehlerfreien Runde','Più maialini in un turno perfetto','Najviac prasiatok v kole bez chyby'],
+dirs:['top|top right|right|bottom right|bottom|bottom left|left|top left','haut|haut droite|droite|bas droite|bas|bas gauche|gauche|haut gauche','oben|oben rechts|rechts|unten rechts|unten|unten links|links|oben links','alto|alto a destra|destra|basso a destra|basso|basso a sinistra|sinistra|alto a sinistra','hore|vpravo hore|vpravo|vpravo dole|dole|vľavo dole|vľavo|vľavo hore'],
+nest:['Nest, {0}','Nid, {0}','Nest, {0}','Nido, {0}','Hniezdo, {0}'],
+cell:['Grass, row {0}, column {1}','Herbe, rangée {0}, colonne {1}','Gras, Reihe {0}, Spalte {1}','Erba, riga {0}, colonna {1}','Tráva, rad {0}, stĺpec {1}']};
+let L=0;try{L=LANGS.findIndex(l=>l[0]===(localStorage.getItem('farm-lang')||navigator.language.slice(0,2)));}catch{}if(L<0)L=0;
+const t=(k,...a)=>W[k][L].replace(/\{(\d)\}/g,(_,i)=>a[i]);
+const secs=(n,d)=>n.toLocaleString(LANGS[L][0],{minimumFractionDigits:d,maximumFractionDigits:d})+' s';
+/* ---------- drawings ---------- */
+const eyes=(y,a,b)=>[a,b].map(x=>`<circle cx="${x}" cy="${y}" r="4.6" fill="${K}"/><circle cx="${x+1.5}" cy="${y-1.6}" r="1.5" fill="#fff"/>`).join('');
+let uid=0;
+const art={
+pig:s=>{const c='c'+uid++;return `<clipPath id="${c}"><ellipse cx="50" cy="55" rx="37" ry="33"/></clipPath><g stroke="${K}" stroke-width="2.6" stroke-linejoin="round"><path d="M20 38Q9 12 17 7Q36 9 44 26Z" fill="${s?'#4b3a3e':'#e98a9a'}"/><path d="M80 38Q91 12 83 7Q64 9 56 26Z" fill="#e98a9a"/><ellipse cx="50" cy="55" rx="37" ry="33" fill="#f6b0b9"/></g>
+<g clip-path="url(#${c})">${s?'<g fill="#4b3a3e"><ellipse cx="27" cy="42" rx="17" ry="14"/><ellipse cx="79" cy="66" rx="13" ry="12"/><ellipse cx="62" cy="25" rx="10" ry="7"/><ellipse cx="28" cy="80" rx="9" ry="7"/></g>':''}<path d="M13 62Q50 104 87 62L87 95H13Z" fill="#c9566d" opacity=".22"/></g>
+${s?'<circle cx="35" cy="47" r="7" fill="#fff"/><circle cx="65" cy="47" r="7" fill="#fff"/>':''}${eyes(47,35,65)}<ellipse cx="50" cy="65" rx="17" ry="12" fill="#e8798c" stroke="${K}" stroke-width="2.4"/><ellipse cx="44" cy="65" rx="3" ry="4.5" fill="${K}"/><ellipse cx="56" cy="65" rx="3" ry="4.5" fill="${K}"/><path d="M40 80Q50 86 60 80" fill="none" stroke="${K}" stroke-width="2.6" stroke-linecap="round"/>`},
+cow:s=>{const f=s?'#fff8ea':'#b87440',c='c'+uid++,h='M27 28Q50 14 73 28Q77 50 70 78Q50 96 30 78Q23 50 27 28Z';return `<clipPath id="${c}"><path d="${h}"/></clipPath><g stroke="${K}" stroke-width="2.6" stroke-linejoin="round"><path d="M30 26Q17 20 20 5Q30 8 40 20Z" fill="#f2e6c8"/><path d="M70 26Q83 20 80 5Q70 8 60 20Z" fill="#f2e6c8"/><ellipse cx="14" cy="37" rx="13" ry="8" transform="rotate(12 14 37)" fill="${s?'#39302e':f}"/><ellipse cx="86" cy="37" rx="13" ry="8" transform="rotate(-12 86 37)" fill="${s?'#39302e':f}"/><path d="${h}" fill="${f}"/></g>
+${s?`<g clip-path="url(#${c})" fill="#39302e"><ellipse cx="30" cy="40" rx="15" ry="19"/><ellipse cx="70" cy="27" rx="13" ry="9"/><ellipse cx="73" cy="59" rx="9" ry="9"/></g><circle cx="37" cy="44" r="7" fill="#fff"/>`:''}${eyes(44,37,63)}<ellipse cx="50" cy="74" rx="24" ry="16" fill="#f0b8a8" stroke="${K}" stroke-width="2.6"/><ellipse cx="41" cy="71" rx="3.4" ry="4.6" fill="${K}"/><ellipse cx="59" cy="71" rx="3.4" ry="4.6" fill="${K}"/><path d="M40 82Q50 87 60 82" fill="none" stroke="${K}" stroke-width="2.4" stroke-linecap="round"/>`},
+goat:()=>`<g stroke="${K}" stroke-width="2.6" stroke-linejoin="round"><path d="M40 26Q34 4 12 5Q26 14 28 34Z" fill="#8b7a66"/><path d="M60 26Q66 4 88 5Q74 14 72 34Z" fill="#8b7a66"/><path d="M28 38Q8 36 5 52Q20 56 31 48Z" fill="#c9cdc9"/><path d="M72 38Q92 36 95 52Q80 56 69 48Z" fill="#c9cdc9"/><path d="M42 78Q44 97 51 99Q57 94 58 78Z" fill="#8f9793"/><path d="M29 30Q50 14 71 30Q74 54 62 80Q50 90 38 80Q26 54 29 30Z" fill="#e6e9e4"/></g>${eyes(47,39,61)}<path d="M44 65H56L50 71Z" fill="#e8a0a0" stroke="${K}" stroke-width="2.2" stroke-linejoin="round"/><path d="M42 75Q46 80 50 75Q54 80 58 75" fill="none" stroke="${K}" stroke-width="2.6" stroke-linecap="round"/>`,
+hen:()=>`<g stroke="${K}" stroke-width="3" stroke-linejoin="round"><path d="M42 84V95M56 84V95" stroke="#d97a16" stroke-width="5"/><path d="M61 17Q61 5 68 11Q72 2 77 11Q85 6 83 19Z" fill="#cf2a20"/><path d="M8 34Q17 27 28 45Q46 52 56 40Q57 16 72 15Q87 17 84 37Q86 84 48 86Q14 84 8 34Z" fill="#a4501f"/><path d="M85 27L97 33L85 38Z" fill="#f2a51d"/><path d="M80 39Q88 41 83 51Q76 48 80 39Z" fill="#cf2a20"/><path d="M29 57Q46 50 62 60Q52 77 36 72Z" fill="#7d3913"/></g><circle cx="75" cy="27" r="3.6" fill="${K}"/>`,
+duck:()=>`<g stroke="${K}" stroke-width="3" stroke-linejoin="round"><path d="M42 84V94H52M56 84V94H66" fill="none" stroke="#e8760f" stroke-width="5"/><path d="M5 50Q18 55 28 54Q48 56 54 46Q48 12 69 11Q87 13 82 36Q78 46 82 58Q80 87 46 86Q14 84 5 50Z" fill="#fff"/><path d="M82 24Q94 26 99 32Q92 38 81 34Z" fill="#f28a1a"/><path d="M28 63Q46 54 64 64Q52 80 34 76Z" fill="#d5dfe6"/></g><circle cx="72" cy="25" r="3.8" fill="${K}"/>`,
+sheep:()=>`<g stroke="${K}" stroke-width="2.6" stroke-linejoin="round"><path d="M22 74Q6 66 13 52Q4 36 20 30Q22 12 40 15Q50 4 62 14Q80 10 81 29Q97 36 88 52Q95 67 79 74Q74 92 58 87Q48 95 40 87Q25 91 22 74Z" fill="#fffaf0"/><path d="M29 45Q10 40 9 52Q18 62 31 55ZM71 45Q90 40 91 52Q82 62 69 55Z" fill="#4a4340"/><path d="M31 38Q50 26 69 38Q71 66 60 80Q50 87 40 80Q29 66 31 38Z" fill="#5a514d"/><path d="M30 41Q28 24 42 27Q50 18 58 27Q72 24 70 41Q60 47 50 41Q40 47 30 41Z" fill="#fffaf0"/></g><circle cx="41" cy="54" r="6" fill="#fff"/><circle cx="59" cy="54" r="6" fill="#fff"/><circle cx="41" cy="54" r="3.4" fill="${K}"/><circle cx="59" cy="54" r="3.4" fill="${K}"/><path d="M45 69L50 73L55 69M50 73V77" fill="none" stroke="#f3d9cf" stroke-width="2.6" stroke-linecap="round"/>`,
+turkey:()=>`<g stroke="${K}" stroke-width="2.6" stroke-linejoin="round"><path d="M42 84V96M58 84V96" stroke="#e8860f" stroke-width="5"/>${[-75,-50,-25,0,25,50,75].map((a,i)=>`<ellipse cx="50" cy="29" rx="10" ry="25" transform="rotate(${a} 50 62)" fill="${i%2?'#e0a03c':'#a8481f'}"/>`).join('')}<ellipse cx="50" cy="66" rx="24" ry="23" fill="#6b3a1e"/><path d="M42 62Q40 44 41 33Q43 22 50 22Q57 22 59 33Q60 44 58 62Z" fill="#9cc3d6"/><path d="M45 39H55L50 48Z" fill="#f2a51d"/><path d="M53 44Q61 50 55 60Q49 54 53 44Z" fill="#cf2a20"/></g><circle cx="45.5" cy="32" r="2.8" fill="${K}"/><circle cx="54.5" cy="32" r="2.8" fill="${K}"/>`,
+egg:()=>`<path d="M50 14Q76 40 76 62Q74 88 50 88Q26 88 24 62Q24 40 50 14Z" fill="#fffaf0" stroke="${K}" stroke-width="3.5"/><path d="M36 56Q36 44 44 34" stroke="#e6c9a8" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+bush:()=>`<path d="M12 78Q4 56 24 52Q26 28 48 32Q68 22 76 46Q98 52 88 78Z" fill="#3f7d32" stroke="#24491d" stroke-width="3"/><path d="M30 60Q38 48 48 54M56 66Q64 54 74 60" stroke="#7cb562" stroke-width="4" fill="none" stroke-linecap="round"/>`,
+barn:()=>`<path d="M12 44L50 10L88 44V90H12Z" fill="#b3261e" stroke="${K}" stroke-width="3"/><path d="M36 90V56H64V90M36 56L64 90M64 56L36 90" fill="#8b1a14" stroke="#fff" stroke-width="3.5"/><path d="M5 47L50 7L95 47" fill="none" stroke="${K}" stroke-width="6"/>`,
+tree:()=>`<path d="M44 92L46 54H56L60 92Z" fill="#7a4c26" stroke="${K}" stroke-width="3"/><path d="M50 7Q76 7 78 28Q94 40 80 56Q62 68 50 60Q30 70 19 54Q8 38 25 27Q28 8 50 7Z" fill="#2f7a35" stroke="${K}" stroke-width="3"/><g fill="#e2382c"><circle cx="37" cy="32" r="5"/><circle cx="62" cy="26" r="5"/><circle cx="64" cy="48" r="5"/></g>`,
+hay:()=>`<ellipse cx="50" cy="54" rx="40" ry="34" fill="#e3b341" stroke="${K}" stroke-width="3"/><path d="M50 54m-26 0a26 21 0 1 1 26 21a16 14 0 1 1 10-24" fill="none" stroke="#96691a" stroke-width="4"/>`};
+/* Gate Keeper outfits. HAT: x, y, scale. EYE: lens centres x, x, y, radius (one lens for birds seen from the side) */
+const HAT={pig:[50,25,.85],cow:[50,20,.6],sheep:[50,20,.75],goat:[50,25,.62],hen:[72,14,.7],duck:[69,13,.7],turkey:[50,17,.6]};
+const EYE={pig:[35,65,47,12],cow:[37,63,44,11],sheep:[40,60,54,9.5],goat:[38,62,46,10.5],hen:[75,0,27,9],duck:[72,0,25,9.5],turkey:[41,59,32,8.5]};
+const COAT={pig:[['#f6b0b9','#a4602f','#fdf3ec'],['#e98a9a','#7c4420','#f5c9c6'],['#e8798c','#d99a86','#f2a9ae']],cow:[['#b87440','#a4602f','#fffaf0']],
+sheep:[['#fffaf0','#a4602f','#fffaf0'],['#5a514d','#d9a679','#f7e3d2'],['#4a4340','#d9a679','#f7e3d2'],['#f3d9cf',K,K]],hen:[['#a4501f','#a4602f','#fffaf0'],['#7d3913','#7c4420','#ddd4c5']],
+duck:[['fill="#fff"','fill="#a4602f"','fill="#fffaf0"'],['#d5dfe6','#7c4420','#d5dfe6']],turkey:[['#e0a03c','#c08146','#fffaf0'],['#a8481f','#8f4a22','#e6ddce'],['#6b3a1e','#7c4420','#fffaf0']],goat:[]};
+const horns={cow:`<g fill="#f2e6c8" stroke="${K}" stroke-width="2.6" stroke-linejoin="round"><path d="M28 30Q4 20 9 -8Q20 10 42 20Z"/><path d="M72 30Q96 20 91 -8Q80 10 58 20Z"/></g>`,
+sheep:['',' transform="translate(100 0) scale(-1 1)"'].map(f=>`<g${f} fill="none" stroke-linecap="round"><path d="M32 30Q6 16 5 42Q6 63 21 58Q29 50 20 44" stroke="${K}" stroke-width="13"/><path d="M32 30Q6 16 5 42Q6 63 21 58Q29 50 20 44" stroke="#ecd9a6" stroke-width="7.5"/></g>`).join('')};
+const pose=(n,o={})=>{let a=art[n](0);if(n==='cow')a=a.replace(/<path [^>]*fill="#f2e6c8"\/>/g,'');
+if(n==='sheep'&&o.horn)a=a.replace(/<path d="M29 45Q[^>]*>/,'');
+COAT[n].forEach((c,i)=>a=a.split(c[0]).join('@'+i));COAT[n].forEach((c,i)=>a=a.split('@'+i).join(c[o.brown?1:2]));
+if(o.horn)a=n==='cow'?horns.cow+a:a+horns[n];
+if(o.glasses){const[x,x2,y,r]=EYE[n],l=q=>`<circle cx="${q}" cy="${y}" r="${r}"/>`;a+=`<g fill="#fff" fill-opacity=".45" stroke="#0f4fb3" stroke-width="4.2" stroke-linecap="round">${x2?l(x)+l(x2)+`<path d="M${x+r} ${y}H${x2-r}"/>`:l(x)+`<path d="M${x-r} ${y}H${x-r-7}"/>`}</g>`}
+if(o.hat){const[x,y,z]=HAT[n];a+=`<g transform="translate(${x} ${y}) scale(${z})" stroke="${K}" stroke-width="3" stroke-linejoin="round"><path d="M-20 0Q-21 -29 0 -29Q21 -29 20 0Z" fill="#f4cf5e"/><path d="M-20 -10Q0 -4 20 -10V0H-20Z" fill="#b3261e"/><ellipse cx="0" cy="1" rx="37" ry="7.5" fill="#f4cf5e"/></g>`}
+return `<svg viewBox="0 -14 100 114" aria-hidden="true">${a}</svg>`};
+const pic=(n,s)=>`<svg viewBox="0 0 100 100" aria-hidden="true">${art[n](s)}</svg>`;
+const at=(n,s,x,y,z)=>`<svg x="${x}" y="${y}" width="${z}" height="${z}" viewBox="0 0 100 100">${art[n](s)}</svg>`;
+/* the banner follows the local time of day. Sunrise and sunset are estimated for Central Europe through the year */
+let skyFixed=null;
+const skyNow=()=>{if(skyFixed)return skyFixed;const d=new Date(),y=d.getFullYear(),yd=(d-new Date(y,0,1))/864e5,
+decl=-.4091*Math.cos((yd+10)/365*2*Math.PI),half=Math.acos(-Math.tan(.8238)*Math.tan(decl))*12/Math.PI+.15,
+std=Math.max(new Date(y,0,1).getTimezoneOffset(),new Date(y,6,1).getTimezoneOffset()),noon=12.4+(std-d.getTimezoneOffset())/60,h=d.getHours()+d.getMinutes()/60;
+return h<noon-half-.7||h>=noon+half+.7?'night':h<noon-half+1.5?'morning':h>=noon+half-1.5?'evening':'day'};
+/* light: colour mixed into the landscape and how much of it */
+const SKY={morning:['#ffd9a8',.16,'<circle cx="430" cy="140" r="38" fill="#fff0a8"/>'],day:['#ffffff',0,'<circle cx="835" cy="58" r="34" fill="#ffe27a"/>'],
+evening:['#8a3f2c',.24,'<circle cx="500" cy="142" r="42" fill="#ff8a3c"/>'],
+night:['#101c46',.62,'<path d="M668 22A32 32 0 1 0 700 66A26 26 0 0 1 668 22Z" transform="translate(-185 14)" fill="#fff3c4"/>'+[[60,40],[140,84],[210,30],[318,24],[372,84],[420,30],[556,92],[548,30],[610,70],[748,28],[800,92],[868,40],[940,76],[1060,34],[1190,70],[1330,30],[1460,80],[-70,70],[-200,34],[-330,84],[-470,40]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${i%3?2:3}" fill="#fff"/>`).join('')]};
+const drawSky=()=>{const w=skyNow(),[c,a,top]=SKY[w],v=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),tint=v(c);
+document.querySelector('.hero').dataset.sky=w;if($('scene').dataset.w===w)return;$('scene').dataset.w=w;
+const land=`<path d="M-700 130Q-300 230 0 170Q180 70 420 150T1000 110Q1400 30 1800 140V341H-700Z" fill="#b8d99a"/><path d="M-700 235Q-300 275 0 210Q300 130 620 190T1000 180Q1400 160 1800 225V341H-700Z" fill="#94c765"/>${at('barn',0,586,72,184)}${at('tree',0,190,82,130)}
+${at('tree',0,345,112,112)}${at('tree',0,850,96,124)}${at('tree',0,1090,84,136)}${at('tree',0,1390,92,120)}${at('tree',0,-150,108,122)}${at('tree',0,-430,112,136)}
+<g fill="#fff7e2" stroke="#8a6238" stroke-width="3"><rect x="-700" y="246" width="2500" height="17"/><rect x="-700" y="282" width="2500" height="17"/>${[...Array(27)].map((_,i)=>i-8).map(i=>`<path d="M${i*92-8} 318V240L${i*92+4} 228L${i*92+16} 240V318Z"/>`).join('')}</g><path d="M-700 316Q500 272 1800 316V341H-700Z" fill="#5f9a37"/>${[[262,300,'#ffd23f'],[300,318,'#fff'],[372,306,'#e8798c'],[448,316,'#ffd23f'],[540,304,'#fff'],[622,317,'#e8798c'],[700,305,'#ffd23f'],[748,318,'#fff'],[110,312,'#e8798c'],[880,310,'#ffd23f'],[1010,316,'#fff'],[1180,308,'#e8798c'],[1360,317,'#ffd23f'],[-60,316,'#ffd23f'],[-220,310,'#fff'],[-380,318,'#e8798c']].map(([x,y,c])=>`<g stroke="${K}" stroke-width="1.6">${[0,72,144,216,288].map(a=>`<circle cx="${x}" cy="${y-6}" r="5" fill="${c}" transform="rotate(${a} ${x} ${y})"/>`).join('')}<circle cx="${x}" cy="${y}" r="4" fill="#f2a51d"/></g>`).join('')}`;
+const lit=w==='night'?'<path d="M663 146h30v22h-30z" fill="#ffd866" stroke="#33241c" stroke-width="4"/><path d="M678 146v22M663 157h30" stroke="#33241c" stroke-width="3"/>':'';
+$('scene').innerHTML=top+land.replace(/#[0-9a-f]{6}\b|#[0-9a-f]{3}\b/g,h=>{if(h.length===4)h='#'+[1,2,3].map(i=>h[i]+h[i]).join('');return'#'+v(h).map((x,i)=>Math.round(x*(1-a)+tint[i]*a).toString(16).padStart(2,'0')).join('')})+lit};
+
+/* ---------- engine ---------- */
+/* chance: normal in free play, the same for everyone in the daily game */
+let dice=Math.random;const seeded=a=>()=>{a=a+0x6D2B79F5|0;let x=Math.imul(a^a>>>15,1|a);x=x+Math.imul(x^x>>>7,61|x)^x;return((x^x>>>14)>>>0)/4294967296};
+let daily=null;/* {n:day number, log:right or wrong per turn, m:main measure} while the daily game runs */
+let run=0,paused=false,wake=null,current=null;
+const wait=ms=>{const r=run;return new Promise((ok,no)=>setTimeout(()=>r===run?ok():no('quit'),ms))};
+const until=f=>{const r=run;return new Promise((ok,no)=>f(v=>r===run?ok(v):no('quit')))};
+const ready=async()=>{if(paused){$('stage').classList.add('held');say(t('paused'));await until(d=>wake=d);$('stage').classList.remove('held')}};
+/* show for ms, counted in screen frames */
+const flash=ms=>{const r=run;return new Promise((ok,no)=>{let t0;const f=n=>{if(r!==run)return no('quit');t0??=n;n-t0>=ms-8?ok():requestAnimationFrame(f)};requestAnimationFrame(f)})};
+const rnd=n=>Math.floor(dice()*n),shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const say=(x,p='',flip=false)=>{$('sign').className=flip===true?'flip':flip||'';$('sign').innerHTML=p+`<span>${x}</span>`};
+const tell=x=>$('ask').innerHTML=x?`<p>${x}</p>`:'';
+const choose=opts=>until(d=>{$('ask').innerHTML=opts.map((o,i)=>`<button data-i="${i}">${o}</button>`).join('');$('ask').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('ask').innerHTML='';d(+b.dataset.i)})});
+const show=w=>{$('stage').hidden=w!=='stage';$('over').hidden=w!=='over';$('b-pause').hidden=w!=='stage'};
+const card=async(title,html,pics,btn=t('start'))=>{show('over');$('over').className='';$('over').innerHTML=`<div class="pics">${pics.join('')}</div><h2>${title}</h2>${html}<div class="acts"><button class="go" id="b-ok">${btn}</button></div>`;scrollTo(0,0);await until(d=>$('b-ok').onclick=d);show('stage')};
+const HARD={quick:'round',eggs:'turn'};
+const finish=rows=>{if(daily)return dayDone(rows);show('over');const k=current;$('count').textContent=t('done');$('over').innerHTML=`<div class="pics">${pic('pig')}${pic('hen')}${pic('pig',1)}</div><h2>${t('well')}</h2><dl>${rows.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}</dl><div class="acts"><button class="go" id="b-again">${t('again')}</button>${HARD[k]?`<button id="b-hard">${t('tryhard')}</button>`:''}<button id="b-other">${t('other')}</button></div>`;scrollTo(0,0);$('b-again').onclick=()=>start(k);if(HARD[k])$('b-hard').onclick=()=>start(HARD[k]);$('b-other').onclick=home};
+
+/* ---------- look task: centre pig + bird at the edge ---------- */
+const P=[...Array(8)].map((_,i)=>{const a=i*Math.PI/4-Math.PI/2;return[50+38.5*Math.cos(a),50+38.5*Math.sin(a)]});
+const nests=()=>{$('field').innerHTML=P.map((p,i)=>`<button class="spot" disabled data-i="${i}" aria-label="${t('nest',t('dirs').split('|')[i])}" style="left:${p[0]}%;top:${p[1]}%"></button>`).join('')+'<div class="mid"></div>'};
+const S=()=>[...$('field').querySelectorAll('.spot')],M=()=>$('field').querySelector('.mid');
+const clearN=()=>{S().forEach(b=>{b.innerHTML='';b.className='spot';b.disabled=true});M().innerHTML=''};
+const tapNest=()=>until(d=>S().forEach(b=>{b.disabled=false;b.onclick=()=>{S().forEach(x=>x.disabled=true);d(+b.dataset.i)}}));
+async function look({ms,pos,target='hen',decoy,clutter,flip,egg}){
+  await ready();nests();tell(t('mid'));
+  say(t('f_'+target),pic(target),flip);M().textContent='+';
+  await wait(flip?1900:1300);
+  const spot=rnd(2),sp=S(),other=shuf([...Array(8).keys()].filter(i=>i!==pos));
+  const other1=target==='hen'?'duck':'hen';
+  sp[pos].innerHTML=pic(target);if(decoy)sp[other[0]].innerHTML=pic(other1);
+  if(clutter)other.slice(decoy?1:0).forEach(i=>sp[i].innerHTML=pic('bush'));
+  M().innerHTML=pic('pig',spot);tell('');
+  await flash(ms);
+  sp.forEach(b=>b.innerHTML=pic('bush'));M().innerHTML=pic('hay');await wait(350);clearN();
+  say(t('which'));
+  const c=await choose([pic('pig',0)+t('plain'),pic('pig',1)+t('spotted')]);
+  say(t('w_'+target),pic(target),flip);
+  const w=await tapNest(),okC=c===spot,okW=w===pos;
+  M().innerHTML=pic('pig',spot);S()[pos].innerHTML=pic(target);S()[pos].classList.add('good');if(!okW)S()[w].classList.add('bad');
+  say(t(okC&&okW?'both':okC?'okpig':okW?'was'+spot:'no'));
+  if(egg){await wait(1300);S()[pos].innerHTML=pic('egg');tell(t('anegg'))}
+  await wait(okC&&okW?1300:2200);clearN();tell('');
+  return okC&&okW;
+}
+const stair=()=>({ms:900,best:9999,hit(ok){if(ok){this.best=Math.min(this.best,this.ms);this.ms=Math.max(50,this.ms*.85)}else this.ms=Math.min(1600,this.ms*1.5)}});
+const fast=s=>s.best>9000?t('notyet'):secs(s.best/1000,2);
+async function collect(places){
+  await ready();nests();const n=places.length;let sel=[];
+  say(t('collect',n),pic('egg'));
+  await until(d=>{const draw=()=>{S().forEach((b,i)=>{b.disabled=false;b.classList.toggle('sel',sel.includes(i));b.innerHTML=sel.includes(i)?pic('egg'):'';b.setAttribute('aria-pressed',sel.includes(i))});
+    if(sel.length===n){$('ask').innerHTML='<button class="go" id="b-check">'+t('check')+'</button>';$('b-check').onclick=d}else tell(t('chosen',sel.length,n))};
+    S().forEach((b,i)=>b.onclick=()=>{sel=sel.includes(i)?sel.filter(x=>x!==i):sel.length<n?[...sel,i]:sel;draw()});draw()});
+  const got=sel.filter(i=>places.includes(i)).length;
+  S().forEach((b,i)=>{b.disabled=true;b.className='spot'+(places.includes(i)?' good':sel.includes(i)?' bad':'');b.innerHTML=places.includes(i)?pic('egg'):''});
+  say(got===n?t('every'):t('some',got,n));tell('');await wait(2600);return got;
+}
+
+/* ---------- Quick Look, hard ---------- */
+const games={
+async round(){
+  $('count').textContent='';
+  const D=daily,lv=D&&(store.lv.round||store.lv.quick&&Math.min(900,store.lv.quick*1.3));
+  await card(t('quick')+': '+t('hard'),D?t('q_h').replace(/<p>.*<\/p>/,`<p>${t('r_d')}</p>`+(lv?`<p>${t('d_level')}</p>`:'')):t('r_h'),[pic('pig',1),pic('duck'),pic('egg')]);
+  if(!lv){$('count').textContent=t('practice');await look({ms:2500,pos:rnd(8)})}
+  if(D)dice=seeded(D.n);
+  const st=stair();if(lv)st.ms=lv;
+  const sets=D?[{n:3,egg:1,t:'s1',p:['hen','egg']},{n:3,egg:1,decoy:1,t:'s2',p:['hen','duck']},{n:4,egg:1,decoy:1,flip:1,t:'s3',p:['duck','hen']}]:[{n:3},{n:3,egg:1,t:'s1',p:['hen','egg']},{n:3,egg:1,decoy:1,t:'s2',p:['hen','duck']},{n:3,egg:1,decoy:1,flip:1,t:'s3',p:['duck','hen']},{n:4,egg:1,decoy:1,flip:1,t:'s4',p:['egg','egg']}];
+  const N=sets.reduce((a,x)=>a+x.n,0);let k=0,right=0,eggs=0,all=0;
+  for(const s of sets){
+    if(s.t)await card(t(s.t),`<p>${t(s.t+'h')}</p>`,s.p.map(x=>pic(x)),t('on'));
+    const places=shuf([...Array(8).keys()]).slice(0,s.n);let tg='hen';
+    for(const pos of places){$('count').textContent=t('c_look',++k,N);if(s.flip)tg=dice()<.65?(tg==='hen'?'duck':'hen'):tg;
+      const ok=await look({ms:st.ms,pos,target:tg,decoy:s.decoy,flip:s.flip&&tg==='duck',egg:s.egg});st.hit(ok);right+=ok;D?.log.push(ok)}
+    if(s.egg){eggs+=await collect(places);all+=s.n}
+  }
+  if(D){D.m=st.best;store.lv.round=Math.min(900,st.ms*1.25)}
+  finish([[t('res_both'),t('of',right,N)],[t('res_eggs'),t('of',eggs,all)],[t('res_fast'),fast(st)]]);
+},
+/* ---------- Quick Look, easy ---------- */
+async quick(){
+  $('count').textContent='';
+  const D=daily,lv=D&&store.lv.quick,N=D?10:16;
+  await card(t('quick')+': '+t('easy'),lv?t('q_h').replace(/<p>.*<\/p>/,`<p>${t('d_level')}</p>`):t('q_h'),[pic('pig'),pic('pig',1),pic('hen')]);
+  if(!lv){$('count').textContent=t('practice');await look({ms:2500,pos:rnd(8)})}
+  if(D)dice=seeded(D.n);
+  const st=stair();if(lv)st.ms=lv;let right=0;const seq=[...shuf([...Array(8).keys()]),...shuf([...Array(8).keys()])];
+  for(let i=0;i<N;i++){$('count').textContent=t('c_look',i+1,N);const ok=await look({ms:st.ms,pos:seq[i],clutter:i>=N/2});st.hit(ok);right+=ok;D?.log.push(ok)}
+  if(D){D.m=st.best;store.lv.quick=Math.min(900,st.ms*1.25)}
+  finish([[t('res_both'),t('of',right,N)],[t('res_fast'),fast(st)]]);
+},
+async gate(){
+  $('count').textContent='';
+  const D=daily,H=D?.h,lv=D&&store.lv[H?'gateh':'gate'];
+  await card(t('gate')+(D?': '+t(H?'hard':'easy'):''),t('g_h')+(lv?`<p>${t('d_level')}</p>`:''),[pose('hen',{hat:1,brown:1}),pose('sheep',{glasses:1,horn:1}),pose('goat')]);
+  if(D)dice=seeded(D.n);
+  $('stage').classList.add('gk');
+  /* daily: two of the four questions on Easy, all four on Hard */
+  const ask=D?shuf([0,1,2,3]).slice(0,H?4:2):0,each=H?3:4,N=D?H?24:18:28;
+  let rule=0,limit=lv||5500,right=0,goats=0,held=0,times=[];
+  const gs=new Set(H?[4+rnd(2),10+rnd(2),14+rnd(3),19+rnd(4)]:D?[5+rnd(3),10+rnd(3),14+rnd(3)]:[5+rnd(3),11+rnd(3),16+rnd(3),21+rnd(3)]);
+  const post='<svg class="rails" viewBox="0 0 400 100" preserveAspectRatio="none"><g fill="#fff7e2" stroke="#8a6238" stroke-width="4"><rect x="-5" y="18" width="410" height="18"/><rect x="-5" y="58" width="410" height="18"/><rect x="22" y="2" width="22" height="100"/><rect x="356" y="2" width="22" height="100"/></g></svg>';
+  for(let i=0;i<N;i++){
+    await ready();$('count').textContent=t('c_gate',i+1,N);
+    /* one question at a time: hat, glasses, those two mixed, horns, colour, then all four mixed */
+    const pool=i>17?[0,1,2,3]:[0,1];if(D)rule=i<each*ask.length?ask[Math.floor(i/each)]:dice()<.5?shuf(ask.filter(x=>x!==rule))[0]:rule;else if(i===4)rule=1;else if(i===12)rule=2;else if(i===15)rule=3;else if((i>7&&i<12||i>17)&&dice()<.5)rule=shuf(pool.filter(x=>x!==rule))[0];$('ask').dataset.tone=rule;
+    $('field').innerHTML=post;const lab=t('opts').split('|').slice(rule*2,rule*2+2);
+    $('ask').innerHTML=lab.map((l,j)=>`<button data-i="${j}" disabled>${l}</button>`).join('');await wait(850);
+    const goat=gs.has(i),o={hat:rnd(2),glasses:rnd(2),brown:rnd(2),horn:rnd(2)},kin=o.horn?['cow','sheep'][rnd(2)]:['cow','sheep','pig','hen','duck','turkey'][rnd(6)];
+    $('field').innerHTML=`<div class="gate">${pose(goat?'goat':kin,goat?{hat:o.hat,glasses:o.glasses}:o)}</div>`+post;
+    const t0=performance.now();
+    const a=await until(d=>{const T=setTimeout(()=>d(-1),goat?2600:limit);$('ask').querySelectorAll('button').forEach(b=>{b.disabled=false;b.onclick=()=>{clearTimeout(T);d(+b.dataset.i)}})});
+    $('ask').querySelectorAll('button').forEach(b=>b.disabled=true);
+    const want=goat?-1:1-[o.hat,o.glasses,o.horn,o.brown][rule],ok=a===want;
+    if(goat){goats++;held+=ok}else{right+=ok;if(ok){times.push(performance.now()-t0);limit=Math.max(1500,limit*.93)}else limit=Math.min(7000,limit*1.25)}
+    D?.log.push(ok);
+    $('field').insertAdjacentHTML('beforeend',`<div class="msg${ok?' yes':!goat&&a<0?' time':''}" role="status">${ok?t(goat?'held':'right'):goat?t('oops'):t(a<0?'late':'wrong',lab[want])}</div>`);
+    await wait(ok?800:2500);
+  }
+  times.sort((a,b)=>a-b);if(D){D.m=times.length?times[times.length>>1]:0;store.lv[H?'gateh':'gate']=Math.min(5500,limit*1.2)}
+  finish([[t('res_sort'),t('of',right,N-goats)],[t('res_goat'),t('of',held,goats)],[t('res_time'),times.length?secs(times[times.length>>1]/1000,1):t('notyet')]]);
+},
+async eggs(){await hunt(false)},
+/* hard: the farm makes a quarter turn before the search */
+async turn(){await hunt(true)}};
+async function hunt(hard){
+  $('count').textContent='';
+  const D0=daily,key=hard?'turn':'eggs',lv=D0&&store.lv[key],N=D0?6:8;
+  await card(t('eggs')+': '+t(hard?'hard':'easy'),lv>1?t(hard?'t_h':'e_h').replace(/<li>[^<]*<\/li><\/ul>$/,'</ul>')+`<p>${t('d_level')}</p>`:t(hard?'t_h':'e_h'),[pic('pig')]);
+  if(D0)dice=seeded(D0.n);
+  let span=lv||1,streak=0,best=0,got=0,all=0;
+  for(let r=0;r<N;r++){
+    await ready();$('count').textContent=t('c_egg',r+1,N);
+    const D=hard?3:4,cells=shuf([...Array(D*D).keys()]);
+    const nest=cells.slice(0,span),turn=hard?[90,-90][rnd(2)]:0;
+    $('field').innerHTML=`<div id="yard"${hard?' class="fenced"':''}>`+cells.map((_,i)=>`<button disabled data-i="${i}" aria-label="${t('cell',Math.floor(i/D)+1,i%D+1)}" style="width:${hard?31:23}%;height:${hard?31:23}%;left:${i%D*(hard?34.5:25.6)}%;top:${Math.floor(i/D)*(hard?34.5:25.6)}%"></button>`).join('')+'</div>';
+    const B=[...$('yard').children];say(t('watch',span),pic('pig'));tell('');await wait(1300);
+    for(const i of nest){B[i].innerHTML=pic('pig');B[i].firstChild.classList.add('peek');await wait(1400);B[i].innerHTML='';await wait(300)}
+    if(turn){say(t('turn'));await wait(1200);$('yard').style.transform=`rotate(${turn}deg)`;B.forEach(b=>b.style.transform=`rotate(${-turn}deg)`);await wait(3500)}
+    let sel=[];say(t('where',span),pic('pig'));
+    await until(d=>{const draw=()=>{nestable.forEach(b=>{const o=sel.includes(+b.dataset.i);b.disabled=false;b.classList.toggle('sel',o);b.setAttribute('aria-pressed',o);b.innerHTML=o?pic('pig'):''});
+      if(sel.length===span){$('ask').innerHTML='<button class="go" id="b-check">'+t('p_check')+'</button>';$('b-check').onclick=d}else tell(t('chosen',sel.length,span))};
+      const nestable=B;nestable.forEach(b=>b.onclick=()=>{const i=+b.dataset.i;sel=sel.includes(i)?sel.filter(x=>x!==i):sel.length<span?[...sel,i]:sel;draw()});draw()});
+    const g=sel.filter(i=>nest.includes(i)).length;got+=g;all+=span;D0?.log.push(g===span);
+    B.forEach((b,i)=>{b.disabled=true;b.classList.remove('sel');if(nest.includes(i)){b.classList.add('good');b.innerHTML=pic('pig')}else if(sel.includes(i)){b.classList.add('bad');b.innerHTML=''}});
+    if(g===span){best=Math.max(best,span);say(t('p_every'))}else say(t('p_some',g,span));
+    tell('');await wait(g===span?1700:2900);if(g<span){span=Math.max(1,span-1);streak=0}else if(!hard||++streak===2){span=Math.min(hard?4:8,span+1);streak=0}
+  }
+  if(D0){D0.m=best;store.lv[key]=Math.max(1,best-(hard?1:2))}
+  finish([[t('p_res'),t('of',got,all)],[t('res_best'),best||t('notyet')]]);
+}
+
+/* ---------- today on the farm ---------- */
+const FREE_PLAY=false;/* false hides the full games, leaving one game a day */
+const SITE='www.sebastiengoumon.com';
+const TEST=false;/* true only in the test file: every game and level, on a test calendar */
+const KEY=TEST?'farm-test':'farm-daily';
+const DAY1=Date.UTC(2026,11,25)/864e5;
+const store={days:{},lv:{}};try{Object.assign(store,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch{}};
+const mod=(a,b)=>((a%b)+b)%b;
+const dayNo=()=>{const d=new Date();return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5-DAY1+(TEST?store.skip||0:0)};
+const dateOf=n=>new Date((n+DAY1)*864e5);
+const dateText=(n,o={day:'numeric',month:'long'})=>dateOf(n).toLocaleDateString(LANGS[L][0]==='en'?'en-GB':LANGS[L][0],{...o,timeZone:'UTC'});
+const gameOf=n=>['quick','gate','eggs'][mod(n,3)];
+/* Easy or Hard: a coin toss for each day, the same for everyone */
+const SALT=231;
+const hardOn=n=>seeded(n*7919+SALT)()<.5;
+const RUN={quick:'round',gate:'gate',eggs:'turn'};
+/* games played by everyone: counted in a Google Sheet through its web app address */
+const GAMES_URL='https://script.google.com/macros/s/AKfycbzHe-dS-TQ_ddID4VsDuXMmVaTytk2IANmzQCi-EzDbNUpOZdH_zrOF6xK20ozbmay0JA/exec';
+let total=null;
+const showGames=()=>{$('played').hidden=total===null;if(total!==null)$('played').textContent=t('played',total.toLocaleString(LANGS[L][0]))};
+const count=q=>{if(!GAMES_URL||TEST)return;fetch(GAMES_URL+(q?'?'+q:'')).then(r=>r.json()).then(j=>{if(typeof j.games==='number'){total=j.games;showGames()}}).catch(()=>{})};
+const measure=(k,m)=>k==='eggs'?m||t('notyet'):!m||m>9000?t('notyet'):secs(m/1000,k==='quick'?2:1);
+
+/* four more species, drawn in a main and a shade colour */
+const ink=`stroke="${K}" stroke-width="2.6" stroke-linejoin="round"`;
+Object.assign(art,{
+rabbit:()=>`<g ${ink}><ellipse cx="35" cy="18" rx="10" ry="28" transform="rotate(-8 35 18)" fill="MAIN"/><ellipse cx="65" cy="18" rx="10" ry="28" transform="rotate(8 65 18)" fill="MAIN"/><ellipse cx="35" cy="20" rx="4.5" ry="19" transform="rotate(-8 35 20)" fill="#f3a9b2" stroke="none"/><ellipse cx="65" cy="20" rx="4.5" ry="19" transform="rotate(8 65 20)" fill="#f3a9b2" stroke="none"/><path d="M50 34Q80 34 80 62Q80 90 50 90Q20 90 20 62Q20 34 50 34Z" fill="MAIN"/><path d="M45 78H55V86H45Z" fill="#fff"/><ellipse cx="41" cy="72" rx="10" ry="8.5" fill="#fffaf0"/><ellipse cx="59" cy="72" rx="10" ry="8.5" fill="#fffaf0"/><path d="M44 63H56L50 70Z" fill="#e8798c"/></g>${eyes(55,38,62)}`,
+dog:()=>`<g ${ink}><path d="M50 18Q79 18 79 50Q79 88 50 88Q21 88 21 50Q21 18 50 18Z" fill="MAIN"/><path d="M30 22Q10 18 7 44Q6 66 18 68Q28 62 29 42Z" fill="SHADE"/><path d="M70 22Q90 18 93 44Q94 66 82 68Q72 62 71 42Z" fill="SHADE"/><path d="M44 78Q44 95 50 95Q56 95 56 78Z" fill="#e8798c"/><ellipse cx="50" cy="69" rx="20" ry="14" fill="#fffaf0"/><ellipse cx="50" cy="61" rx="8" ry="5.5" fill="${K}"/><path d="M50 66V74M40 74Q45 80 50 74Q55 80 60 74" fill="none" stroke-linecap="round"/></g>${eyes(46,37,63)}`,
+cat:()=>`<g ${ink}><path d="M19 52L17 13L42 29H58L83 13L81 52Q82 88 50 88Q18 88 19 52Z" fill="MAIN"/><path d="M23 33L23 23L33 30ZM77 33L77 23L67 30Z" fill="#f3a9b2" stroke="none"/><path d="M50 30V41M42 31V38M58 31V38M22 58H31M22 66H30M78 58H69M78 66H70" stroke="SHADE" stroke-width="4.5" stroke-linecap="round"/><path d="M45 63H55L50 69Z" fill="#e8798c"/><path d="M50 69V73M41 74Q46 80 50 73Q54 80 59 74" fill="none" stroke-linecap="round"/><path d="M34 70L8 66M34 74L9 78M66 70L92 66M66 74L91 78" stroke-width="1.8"/></g>${eyes(53,36,64)}`,
+donkey:()=>`<g ${ink}><path d="M35 30Q14 10 19 -14Q38 -6 45 22Z" fill="MAIN"/><path d="M65 30Q86 10 81 -14Q62 -6 55 22Z" fill="MAIN"/><path d="M36 21Q26 8 25 -4Q35 4 40 20ZM64 21Q74 8 75 -4Q65 4 60 20Z" fill="#f3c9b8" stroke="none"/><path d="M29 30Q50 14 71 30Q74 56 67 80Q50 96 33 80Q26 56 29 30Z" fill="MAIN"/><path d="M40 28Q38 10 50 8Q62 10 60 28Q50 40 40 28Z" fill="SHADE"/><ellipse cx="50" cy="75" rx="21" ry="15" fill="#fffaf0"/><ellipse cx="42" cy="72" rx="3.2" ry="4.6" fill="${K}"/><ellipse cx="58" cy="72" rx="3.2" ry="4.6" fill="${K}"/><path d="M41 82Q50 87 59 82" fill="none" stroke-linecap="round"/></g>${eyes(46,38,62)}`});
+Object.assign(HAT,{rabbit:[50,37,.62],dog:[50,22,.85],cat:[50,31,.72],donkey:[50,20,.6]});
+Object.assign(EYE,{rabbit:[38,62,55,10.5],dog:[37,63,46,11],cat:[36,64,53,11],donkey:[38,62,46,10.5]});
+const NECK={pig:[50,90,1],cow:[50,93,.9],sheep:[50,92,.95],goat:[50,90,.8],hen:[69,53,.62],duck:[68,49,.6],turkey:[50,65,.62],rabbit:[50,92,.85],dog:[50,92,.95],cat:[50,90,.9],donkey:[50,95,.9]};
+/* which drawn colours belong to the coat: main, shade */
+const FUR={pig:[['#f6b0b9'],['#e98a9a']],cow:[['#b87440'],[]],sheep:[['#fffaf0'],[]],goat:[['#e6e9e4'],['#c9cdc9']],hen:[['#a4501f'],['#7d3913']],duck:[['fill="#fff"'],['#d5dfe6']],turkey:[['#e0a03c','#6b3a1e'],['#a8481f']],rabbit:[['MAIN'],['SHADE']],dog:[['MAIN'],['SHADE']],cat:[['MAIN'],['SHADE']],donkey:[['MAIN'],['SHADE']]};
+const COATS=[['#a4602f','#7c4420'],['#fffaf0','#d8cfc0'],['#a9b1b6','#7a848b'],['#e39a4a','#b9691f'],['#efd9a7','#c9a566']];
+const DYE=['#b3261e','#1d4e89','#2f7a35','#7a3b8f','#e0a11b','#d9578a','#16808a'];
+const ring=(f,n=7)=>[...Array(n)].map((_,i)=>{const x=i/(n-1)*2-1;return f(x,i)}).join('');
+const flower=(x,y,c)=>`<circle cx="${x}" cy="${y}" r="7" fill="${c}"/><circle cx="${x}" cy="${y}" r="2.4" fill="#ffe27a" stroke-width="1.5"/>`;
+const HATS={
+straw:c=>`<path d="M-20 0Q-21 -29 0 -29Q21 -29 20 0Z" fill="#f4cf5e"/><path d="M-20 -10Q0 -4 20 -10V0H-20Z" fill="${c}"/><ellipse cx="0" cy="1" rx="37" ry="7.5" fill="#f4cf5e"/>`,
+top:c=>`<path d="M-17 0L-20 -40H20L17 0Z" fill="#3a3a44"/><path d="M-18 -12H18L17 0H-17Z" fill="${c}"/><ellipse cx="0" cy="1" rx="31" ry="6.5" fill="#3a3a44"/>`,
+beanie:c=>`<path d="M-27 0Q-28 -32 0 -32Q28 -32 27 0Z" fill="${c}"/><rect x="-30" y="-9" width="60" height="13" rx="6" fill="#fffaf0"/><circle cx="0" cy="-36" r="8" fill="#fffaf0"/>`,
+crown:c=>`<path d="M-24 3L-28 -26L-12 -11L0 -32L12 -11L28 -26L24 3Z" fill="#ffd23f"/><circle cx="0" cy="-6" r="4.5" fill="${c}"/><circle cx="-14" cy="-4" r="3" fill="#fff"/><circle cx="14" cy="-4" r="3" fill="#fff"/>`,
+wreath:c=>`<path d="M-32 0Q0 -16 32 0" fill="none" stroke="#2f7a35" stroke-width="7"/>`+ring((x,i)=>flower(x*31,-8+8*x*x,i%2?'#fffaf0':c)),
+beret:c=>`<path d="M-30 -2Q-38 -22 -6 -25Q34 -26 33 -8Q30 3 0 3Q-24 4 -30 -2Z" fill="${c}"/><path d="M-2 -25L2 -34" stroke-width="5" stroke-linecap="round"/>`,
+cap:c=>`<path d="M-25 0Q-26 -29 0 -29Q26 -29 25 0Z" fill="${c}"/><path d="M10 -5Q44 -7 47 4Q28 7 8 3Z" fill="#fffaf0"/><circle cx="0" cy="-29" r="3.5" fill="#fffaf0"/>`,
+chef:()=>`<path d="M-20 -12Q-38 -18 -28 -32Q-20 -44 -8 -37Q2 -50 14 -38Q32 -42 32 -26Q32 -14 20 -12Z" fill="#fff"/><rect x="-21" y="-14" width="42" height="17" rx="3" fill="#fff"/>`,
+bowler:c=>`<path d="M-23 0Q-25 -32 0 -32Q25 -32 23 0Z" fill="#6b4a33"/><path d="M-23 -8H23V0H-23Z" fill="${c}"/><path d="M-34 -4Q-32 6 0 6Q32 6 34 -4Q24 1 0 1Q-24 1 -34 -4Z" fill="#6b4a33"/>`,
+none:()=>'',
+party:c=>`<path d="M-20 3L0 -46L20 3Q0 9 -20 3Z" fill="${c}"/><path d="M-13 -14L9 -24M-18 -2L15 -10" stroke="#ffe27a" stroke-width="5"/><circle cx="0" cy="-46" r="7" fill="#ffe27a"/>`,
+santa:()=>`<path d="M-26 0Q-22 -40 8 -38Q34 -34 41 -8Q30 -18 21 -16Q26 -8 26 0Z" fill="#c8241c"/><rect x="-31" y="-7" width="62" height="13" rx="6.5" fill="#fff"/><circle cx="41" cy="-5" r="8" fill="#fff"/>`};
+const star=(x,y,r)=>'M'+[...Array(10)].map((_,i)=>{const a=i*Math.PI/5-Math.PI/2,q=i%2?r*.52:r*1.25;return(x+q*Math.cos(a)).toFixed(1)+' '+(y+q*Math.sin(a)).toFixed(1)}).join('L')+'Z';
+const LENS={round:(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}"/>`,square:(x,y,r)=>`<rect x="${x-r}" y="${y-r*.85}" width="${2*r}" height="${1.7*r}" rx="3"/>`,sun:(x,y,r)=>`<path d="M${x-r} ${y-r*.7}H${x+r}Q${x+r} ${y+r} ${x} ${y+r}Q${x-r} ${y+r} ${x-r} ${y-r*.7}Z" fill="#26262e" fill-opacity="1"/>`,heart:(x,y,r)=>`<path d="M${x} ${y+r*1.1}Q${x-r*1.9} ${y-r*.2} ${x-r*.7} ${y-r}Q${x} ${y-r*1.1} ${x} ${y-r*.4}Q${x} ${y-r*1.1} ${x+r*.7} ${y-r}Q${x+r*1.9} ${y-r*.2} ${x} ${y+r*1.1}Z"/>`,star:(x,y,r)=>`<path d="${star(x,y,r)}"/>`};
+const wear=(k,[x,x2,y,r],c)=>{if(k==='none')return'';const g=b=>`<g fill="#fff" fill-opacity=".45" stroke="${c}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">${b}</g>`;
+if(k==='mono'){const q=x2||x;return g(LENS.round(q,y,r)+`<path d="M${q+r*.6} ${y+r}Q${q+r+5} ${y+r+12} ${q+r-1} ${y+r+24}" fill="none" stroke-width="2.4"/>`)}
+return g(x2?LENS[k](x,y,r)+LENS[k](x2,y,r)+`<path d="M${x+r} ${y}H${x2-r}"/>`:LENS[k](x,y,r)+`<path d="M${x-r} ${y}H${x-r-7}"/>`)};
+const band=c=>`<path d="M-27 -6Q0 7 27 -6V6Q0 19 -27 6Z" fill="${c}"/>`;
+const NECKS={none:()=>'',
+scarf:c=>`<path d="M7 9L20 6L25 32L11 34Z" fill="${c}"/>`+band(c),
+stripes:c=>`<path d="M7 9L20 6L25 32L11 34Z" fill="${c}"/>`+band(c)+`<path d="M-16 -1V10M-4 2V13M9 2V12M20 -2V8M11 22L22 20" stroke="#fffaf0" stroke-width="4.5"/>`,
+bow:c=>`<path d="M0 3L-23 -9V15ZM0 3L23 -9V15Z" fill="${c}"/><circle cx="0" cy="3" r="6" fill="${c}"/>`,
+bell:c=>band(c)+`<path d="M-11 26Q-9 10 0 10Q9 10 11 26Z" fill="#ffd23f"/><circle cx="0" cy="28" r="3.6" fill="#b98512"/>`,
+flowers:c=>ring((x,i)=>flower(x*27,12-15*x*x,i%2?'#fffaf0':c)),
+bandana:c=>`<path d="M-27 -6Q0 6 27 -6L0 30Z" fill="${c}"/><g fill="#fff" stroke="none"><circle cx="-10" cy="4" r="2.6"/><circle cx="10" cy="4" r="2.6"/><circle cx="0" cy="13" r="2.6"/></g>`,
+medal:c=>`<path d="M-22 -5L-4 17H4L22 -5L14 -7L0 9L-14 -7Z" fill="${c}"/><circle cx="0" cy="23" r="10" fill="#ffd23f"/><path d="${star(0,23,4.6)}" fill="#fff" stroke-width="1.5"/>`,
+tie:c=>`<path d="M-24 -6Q0 6 24 -6" fill="none" stroke="#fff" stroke-width="7"/><path d="M-5 1H5L3 8L8 27L0 34L-8 27L-3 8Z" fill="${c}"/>`,
+pearls:()=>ring(x=>`<circle cx="${(x*27).toFixed(1)}" cy="${(11-15*x*x).toFixed(1)}" r="5" fill="#fffaf0"/>`,8)};
+const KINDS=['pig','cow','sheep','goat','hen','duck','turkey','rabbit','dog','cat','donkey'];
+/* The outfit follows from the day number alone, so everyone meets the same friend.
+   The lists run in cycles of 11, 10, 9 and 13 days, which keeps combinations from coming round again for years. */
+const ORDER=['cow','rabbit','pig','duck','donkey','sheep','dog','hen','goat','cat','turkey'];
+const HATLIST=['straw','beanie','none','crown','cap','wreath','top','beret','chef','bowler'];
+const EYELIST=['none','round','none','heart','square','none','sun','star','mono'];
+const NECKLIST=['scarf','none','bow','bell','flowers','none','tie','medal','stripes','none','bandana','pearls','none'];
+const NAMES='Juno Nelly Otto Mila Bruno Pippa Fritz Luna Oscar Heidi Basil Coco Emil Olga Rufus Nina Hugo Flora Max Tilda Gino Vera Leo Daisy Anton Kiki Milo Greta Jasper Lola Felix Zita Arthur Nora Bella Theo Ida Marcel Wanda Paco Emma Boris Clara Samu Elsa Rocky Yara'.split(' ');
+const friend=n=>{const d=dateOf(n),md=(d.getUTCMonth()+1)*100+d.getUTCDate(),q=Math.floor(n/11);
+const f={kind:ORDER[mod(n,11)],coat:mod(q+mod(n,11),6),hat:HATLIST[mod(n,10)],eye:EYELIST[mod(n,9)],neck:NECKLIST[mod(n,13)],c1:DYE[mod(n*3+q,7)],c2:DYE[mod(n*3+q+2,7)],c3:DYE[mod(n*3+q+4,7)],horn:mod(q,2)===0,name:NAMES[mod(n,47)]};
+if(md>=1224&&md<=1226)f.hat='santa';if(md===1231||md===101)f.hat='party';if(md===214)f.eye='heart';
+if(f.hat==='none'&&f.eye==='none'&&f.neck==='none')f.neck='flowers';return f};
+const portrait=f=>{const k=f.kind;let a=art[k](0);
+if(k==='cow')a=a.replace(/<path [^>]*fill="#f2e6c8"\/>/g,'');if(k==='sheep'&&f.horn)a=a.replace(/<path d="M29 45Q[^>]*>/,'');
+const own=k in COAT?null:COATS[(KINDS.indexOf(k)*2)%5],c=COATS[f.coat]||own;
+if(c)FUR[k].forEach((l,i)=>l.forEach(x=>a=a.split(x).join(x.startsWith('fill')?`fill="${c[i]}"`:c[i])));
+if(f.horn&&horns[k])a=k==='cow'?horns.cow+a:a+horns[k];
+const put=([x,y,z],b)=>b&&`<g transform="translate(${x} ${y}) scale(${z})" stroke="${K}" stroke-width="3" stroke-linejoin="round">${b}</g>`;
+return `<svg viewBox="-10 -26 120 154" role="img" aria-label="${f.name}, ${kindName(k)}">${a}${put(NECK[k],NECKS[f.neck](f.c3))}${wear(f.eye,EYE[k],f.c2)}${put(HAT[k],HATS[f.hat](f.c1))}</svg>`};
+const kindName=k=>t('kinds').split('|')[KINDS.indexOf(k)];
+const pal=(n,fresh)=>{const f=friend(n);return `<li${n===fresh?' class="new"':''}>${portrait(f)}${f.name}<small>${kindName(f.kind)}</small><small>${dateText(n,{day:'numeric',month:'short'})}</small></li>`};
+/* the meadow: everyone in the order they arrived, and a free place for whoever comes next */
+const meadow=(days,next,fresh)=>`<div class="meadow">${pic('barn')}<ul>${[...days].sort((a,b)=>a-b).map(n=>pal(n,fresh)).join('')}${next?`<li class="spot-next"><i>?</i>${next}</li>`:''}</ul></div>`;
+let fresh=null;
+const met=()=>Object.keys(store.days).map(Number).sort((a,b)=>b-a);
+
+const resultText=n=>{const r=store.days[n];return `${t('title')}, ${dateText(n)}\n${t(r.k)}: ${t(r.h?'hard':'easy')}\n${[...r.l].map(c=>c==='1'?'🐷':'🌿').join('')}\n${t('d_meet',friend(n).name)}\n${SITE}`};
+const shareInto=(box,n)=>async()=>{if(navigator.share){try{await navigator.share({text:resultText(n)});return}catch(e){if(e.name==='AbortError')return}}
+let ok=false;try{await navigator.clipboard.writeText(resultText(n));ok=true}catch{}
+box.innerHTML=ok?`<p role="status">${t('copied')}</p>`:`<label>${t('bymark')}<textarea rows="5" readonly></textarea></label>`;
+if(!ok){const a=box.querySelector('textarea');a.value=resultText(n);a.focus();a.select()}};
+
+/* how today's main result compares with earlier plays of the same game at the same level */
+const okM=m=>m>0&&m<9000;
+const compare=(k,n)=>{const more=k==='eggs',m=store.days[n].m,sc=x=>more?x:1/x,f=x=>measure(k,x);
+const past=met().filter(d=>d<n&&store.days[d].k===k&&!store.days[d].h===!store.days[n].h&&okM(store.days[d].m)).reverse().map(d=>({d,m:store.days[d].m}));
+if(!past.length)return okM(m)?`<p class="prev">${t('c_first')}</p>`:'';
+const last=past[past.length-1].m,top=past.reduce((a,x)=>sc(x.m)>sc(a)?x.m:a,last),r=okM(m)?sc(m)/sc(last):0;
+const best=okM(m)&&sc(m)>sc(top)&&f(m)!==f(top),key=best?'c_best':r>1.1?'c_better':r>=.9?'c_same':'c_less';
+const all=okM(m)?[...past,{d:n,m}].slice(-6):[],peak=Math.max(...all.map(x=>sc(x.m)));
+return `<p class="prev">${t(key,f(last),f(best||okM(m)&&sc(m)>sc(top)?m:top))}</p>`+(all.length?`<div class="past"><ol>${all.map(x=>`<li>${f(x.m)}<i style="height:${Math.max(4,Math.round(sc(x.m)/peak*84))}px"></i>${dateText(x.d,{day:'numeric',month:'short'})}</li>`).join('')}</ol><p>${t(more?'c_num':'c_time')}</p></div>`:'')};
+const dayDone=rows=>{const {n,k,h,log,m}=daily,f=friend(n);
+store.days[n]={k,h:h?1:0,l:log.map(x=>x?1:0).join(''),m:Math.round(m)};if(TEST)store.skip=(store.skip||0)+1;save();
+count(new URLSearchParams({play:1,day:dateOf(n).toISOString().slice(0,10),game:k,level:h?'hard':'easy',right:log.filter(Boolean).length,of:log.length}));
+show('over');$('over').className='res';$('count').textContent=t('done');
+$('over').innerHTML=`<div class="hello">${portrait(f)}<h2>${t('d_meet',f.name)}</h2><p>${kindName(f.kind)}</p><p style="margin-top:8px;font-weight:700">${t('alldays',met().length)}</p></div><dl>${rows.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}</dl><div>${compare(k,n)}</div><div class="acts"><button class="go" id="b-other">${t('follow',f.name)}</button><button id="b-share">${t('share')}</button></div><div class="mine" id="shared"></div>`;
+scrollTo(0,0);$('b-share').onclick=shareInto($('shared'),n);$('b-other').onclick=()=>{fresh=n;home();fresh=null;$('s-pals').scrollIntoView({block:'start'})}};
+
+const drawTest=()=>{const B=(id,x)=>`<button id="${id}">${x}</button>`,box=$('tester');box.hidden=false;
+box.innerHTML=`<style>#tester{border:3px dashed var(--line);border-radius:20px;padding:16px;display:grid;gap:12px}#tester button{min-height:46px;font-size:16px}#tester button[aria-pressed=true]{background:#1d4e89;color:#fff}</style><h2>Test page</h2><p>Play any game at any level, as often as you like. Each finished game moves the test calendar on by one day, so you also see new friends and comparisons.</p>${['quick','gate','eggs'].map(k=>`<div><h3>${t(k)}</h3><div class="acts" style="margin-top:6px">${B('t-'+k+'-0',t('easy'))}${B('t-'+k+'-1',t('hard'))}</div></div>`).join('')}<div><h3>Banner</h3><div class="acts" style="margin-top:6px">${['now','morning','day','evening','night'].map(w=>B('w-'+w,w[0].toUpperCase()+w.slice(1))).join('')}</div></div>${B('t-reset','Clear test results')}`;
+for(const k of['quick','gate','eggs'])for(const h of[0,1])$(`t-${k}-${h}`).onclick=()=>start(h?RUN[k]:k,{n:dayNo(),k,h:!!h,log:[],m:0});
+for(const w of['now','morning','day','evening','night']){$('w-'+w).setAttribute('aria-pressed',(skyFixed||'now')===w);$('w-'+w).onclick=()=>{skyFixed=w==='now'?null:w;drawDay();scrollTo(0,0)}}
+$('t-reset').onclick=()=>{store.days={};store.lv={};store.skip=0;save();drawDay()}};
+/* Inside the website's frame this page is only a cover: the game opens in its own window, where it has the whole screen and one safe place to save */
+let cover=self!==top&&/(^|\.)github\.io$|(^|\.)sebastiengoumon\.com$/.test(location.hostname);
+const drawCover=()=>{const n=dayNo();$('today').innerHTML=`<div><h2>${t('today')}</h2><p>${dateText(n,{weekday:'long',day:'numeric',month:'long'})}</p><a class="open" target="_blank" rel="noopener">${t('d_play')}</a><p class="say">${t('own_win')}</p></div><div class="face dark" aria-hidden="true">${portrait(friend(n))}</div><div class="mine"><button id="b-here">${t('here')}</button></div>`;
+document.querySelector('#today .open').href=location.href.split('#')[0];$('b-here').onclick=()=>{cover=false;drawDay()}};
+const drawDay=()=>{drawSky();showGames();$('s-pals').hidden=cover;if(cover)return drawCover();if(TEST)drawTest();const n=dayNo(),r=store.days[n],k=gameOf(n),f=friend(n),mon=n-mod(dateOf(n).getUTCDay()-1,7),list=met();
+const wk=[...Array(7)].map((_,i)=>mon+i),cnt=wk.filter(d=>store.days[d]).length;
+$('today').innerHTML=`<div><h2>${t('today')}</h2><p>${dateText(n,{weekday:'long',day:'numeric',month:'long'})}</p>${r?`<h3>${t('d_meet',f.name)}</h3><p class="say">${t('d_next',t(gameOf(n+1)))}</p><button class="go" id="b-share0">${t('share')}</button>`:`<button class="go" id="b-day">${t('d_play')}</button>`}</div><div class="face${r?'':' dark'}"${r?'':' aria-hidden="true"'}>${portrait(f)}</div><div class="mine" id="shared0" hidden></div>
+<div class="week"><span>${t('week',cnt)}</span><ol aria-hidden="true">${wk.map(d=>`<li class="${store.days[d]?'on':''}${d===n?' now':''}">${dateText(d,{weekday:'narrow'})}<i>${store.days[d]?portrait(friend(d)):''}</i></li>`).join('')}</ol><span class="all">${t('alldays',list.length)}</span></div>`;
+if(r)$('b-share0').onclick=()=>{$('shared0').hidden=false;shareInto($('shared0'),n)()};
+else $('b-day').onclick=()=>{const d=dayNo();const g=gameOf(d),h=hardOn(d);start(h?RUN[g]:g,{n:d,k:g,h,log:[],m:0})};
+const next=t(r?'sp1':'sp0');
+$('s-pals').innerHTML=`<h2>${t('friends')}</h2>${meadow(list.slice(0,11),next,fresh)}${list.length>11?`<button id="b-pals">${t('f_all',list.length)}</button>`:''}`;
+if(list.length>11)$('b-pals').onclick=()=>{/* one meadow per month, newest first */
+const months=[];for(const d of list){const k=dateOf(d).toISOString().slice(0,7);if(months.at(-1)?.[0]!==k)months.push([k,[]]);months.at(-1)[1].push(d)}
+let shown=0;const more=()=>{$('pals').insertAdjacentHTML('beforeend',months.slice(shown,shown+=3).map(([,ds])=>`<h2 style="margin-top:22px">${dateText(ds[0],{month:'long',year:'numeric'})}</h2>${meadow(ds)}`).join(''));$('b-more').hidden=shown>=months.length};$('pals').innerHTML='';$('b-more').onclick=more;more();view('friends')}};
+
+
+/* ---------- navigation ---------- */
+const stop=()=>{$('stage').className='';delete $('ask').dataset.tone;run++;paused=false;wake=null;$('b-pause').textContent=t('pause')};
+const view=w=>{for(const v of['home','play','friends'])$(v).hidden=v!==w;scrollTo(0,0)};
+const home=()=>{stop();daily=null;drawDay();view('home')};
+const start=async(k,day=null)=>{stop();current=k;daily=day;dice=Math.random;view('play');try{await games[k]()}catch(e){if(e!=='quit')throw e}};
+$('b-quit').onclick=home;
+$('b-pause').onclick=()=>{paused=!paused;$('b-pause').textContent=t(paused?'on':'pause');if(!paused&&wake){wake();wake=null}else if(paused)$('count').textContent=t('pausing')};
+const draw=()=>{document.documentElement.lang=LANGS[L][0];$('lang').setAttribute('aria-label',t('lang'));$('lang').innerHTML=LANGS.map((l,i)=>`<button data-i="${i}" lang="${l[0]}" aria-label="${l[1]}" aria-pressed="${i===L}">${l[0].toUpperCase()}</button>`).join('');for(const k of['title','intro','free','free_d','friends','f_note'])$('h-'+k).textContent=t(k);
+$('b-quit').textContent=t('back');$('b-pause').textContent=t('pause');
+const b=(k,x,go)=>`<button id="b-${k}"${go?' class="go"':''}>${x}</button>`;
+$('minis').innerHTML=[['quick','hen',b('quick',t('easy'),1)+b('round',t('hard'))],['gate','goat',b('gate',t('play'),1)],['eggs','pig',b('eggs',t('easy'),1)+b('turn',t('hard'))]].map(m=>`<div>${pic(m[1])}<h2>${t(m[0])}</h2><p>${t(m[0]+'_d')}</p><div class="acts">${m[2]}</div></div>`).join('');
+for(const k in games)$('b-'+k).onclick=()=>start(k);
+$('s-free').hidden=!FREE_PLAY;$('b-home2').textContent=t('home');$('b-more').textContent=t('more');drawDay()};
+$('b-home2').onclick=home;
+/* a page left open overnight shows the new day */
+setInterval(()=>{if(!$('home').hidden)drawSky()},3e5);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('home').hidden)drawDay()});
+$('lang').onclick=e=>{const b=e.target.closest('button');if(!b)return;L=+b.dataset.i;try{localStorage.setItem('farm-lang',LANGS[L][0])}catch{}draw();$('lang').children[L].focus({preventScroll:true})};
+draw();count();
+}
+</script>
+</body></html>
