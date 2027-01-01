@@ -42,7 +42,10 @@ svg{display:block}[hidden]{display:none!important}
 <style>
 #today{background:#ffd866;color:#22301f;border:3px solid #22301f;border-radius:24px;padding:20px;display:grid;grid-template-columns:minmax(0,1fr) clamp(120px,32%,250px);gap:6px 18px;align-items:center}
 #today .face svg{width:100%}#today .face.dark svg{filter:brightness(0);opacity:.82}
-#today .go{margin-top:14px}#today .open{display:inline-block;margin:14px 0 6px;background:var(--red);color:#fff;font-weight:700;text-decoration:none;border-radius:14px;padding:15px 20px;line-height:1.2}#today .open:focus-visible{outline:4px solid #1c6fd1;outline-offset:3px}#b-here{min-height:44px;font-size:16px}#today h3{margin-top:12px}#today .say{margin-top:4px}
+#today .go{margin-top:14px}#today .open{display:inline-block;margin:14px 0 6px;background:var(--red);color:#fff;font-weight:700;text-decoration:none;border-radius:14px;padding:15px 20px;line-height:1.2}#today .open:focus-visible{outline:4px solid #1c6fd1;outline-offset:3px}#b-here{min-height:44px;font-size:16px}
+#today .links{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 8px}#today .links .open{margin:0}#today .farm{background:#fff;color:#22301f;box-shadow:inset 0 0 0 2px #22301f}
+/* inside the website's frame: everything in one short view */
+.cover .hero .wrap{padding-top:16px}.cover .hero>svg{--h:clamp(96px,19vw,170px)}.cover .pick{padding-block:16px;gap:14px}.cover #today{padding:16px 20px;grid-template-columns:minmax(0,1fr) clamp(96px,26%,170px)}.cover .mine{margin-top:4px}.cover #today .face{grid-column:2;grid-row:1/3}.cover #today{align-items:start}.cover .go2{grid-column:1}.cover .links{margin-top:6px!important}@media(max-width:600px){.cover #today .face{grid-row:1}.cover .go2{grid-column:1/-1}.cover #today .open{flex:1 1 130px;text-align:center;padding-inline:12px}}#today h3{margin-top:12px}#today .say{margin-top:4px}
 #today button:not(.go){background:#fff;color:#22301f;border-color:#22301f}
 .acts{display:flex;flex-wrap:wrap;gap:10px}
 .week{grid-column:1/-1;border-top:2px solid #22301f;margin-top:12px;padding-top:12px;font-weight:700;display:grid;gap:10px}
@@ -126,12 +129,13 @@ const $=i=>document.getElementById(i),K='#33241c';
 /* ---------- words: English, French, German, Italian, Slovak ---------- */
 const LANGS=[['en','English'],['fr','Français'],['de','Deutsch'],['it','Italiano'],['sk','Slovenčina']];
 const W={
+visit:['Visit my farm','Visiter ma ferme','Meinen Hof besuchen','Visita la mia fattoria','Navštíviť moju farmu'],
 sp1:['Tomorrow?','Demain ?','Morgen?','Domani?','Zajtra?'],
 sp0:['Today?','Aujourd’hui ?','Heute?','Oggi?','Dnes?'],
 follow:['Follow {0} to the farm','Suivre {0} à la ferme','Mit {0} auf den Hof','Seguire {0} alla fattoria','Ísť na farmu: {0}'],
 alldays:['Days you have played in total: {0}','Jours joués au total : {0}','Gespielte Tage insgesamt: {0}','Giorni giocati in totale: {0}','Odohrané dni spolu: {0}'],
 here:['Play here instead','Jouer ici','Lieber hier spielen','Gioca qui','Hrať radšej tu'],
-own_win:['The game opens in its own window.','Le jeu s’ouvre dans sa propre fenêtre.','Das Spiel öffnet sich in einem eigenen Fenster.','Il gioco si apre in una finestra separata.','Hra sa otvorí vo vlastnom okne.'],
+own_win:['The game and your animals open in their own window.','Le jeu et vos animaux s’ouvrent dans leur propre fenêtre.','Das Spiel und Ihre Tiere öffnen sich in einem eigenen Fenster.','Il gioco e i Suoi animali si aprono in una finestra separata.','Hra a vaše zvieratá sa otvoria vo vlastnom okne.'],
 played:['Games played by everyone: {0}','Parties jouées par tous : {0}','Spiele aller Teilnehmenden: {0}','Partite giocate da tutti: {0}','Hry odohrané všetkými: {0}'],
 wrong:['Not quite. Answer: {0}','Pas tout à fait. Réponse : {0}','Nicht ganz. Antwort: {0}','Non proprio. Risposta: {0}','Nie celkom. Odpoveď: {0}'],
 r_d:['Later come eggs to remember, a white duck to ignore and a sign that changes.','Viennent ensuite des œufs à mémoriser, un canard blanc à ignorer et un panneau qui change.','Später kommen Eier zum Merken, eine weisse Ente zum Ignorieren und ein wechselndes Schild dazu.','Poi arrivano uova da ricordare, un’anatra bianca da ignorare e un cartello che cambia.','Neskôr pribudnú vajcia na zapamätanie, biela kačka, ktorú treba ignorovať, a meniaca sa tabuľa.'],
@@ -571,9 +575,9 @@ for(const w of['now','morning','day','evening','night']){$('w-'+w).setAttribute(
 $('t-reset').onclick=()=>{store.days={};store.lv={};store.skip=0;save();drawDay()}};
 /* Inside the website's frame this page is only a cover: the game opens in its own window, where it has the whole screen and one safe place to save */
 let cover=self!==top&&/(^|\.)github\.io$|(^|\.)sebastiengoumon\.com$/.test(location.hostname);
-const drawCover=()=>{const n=dayNo();$('today').innerHTML=`<div><h2>${t('today')}</h2><p>${dateText(n,{weekday:'long',day:'numeric',month:'long'})}</p><a class="open" target="_blank" rel="noopener">${t('d_play')}</a><p class="say">${t('own_win')}</p></div><div class="face dark" aria-hidden="true">${portrait(friend(n))}</div><div class="mine"><button id="b-here">${t('here')}</button></div>`;
-document.querySelector('#today .open').href=location.href.split('#')[0];$('b-here').onclick=()=>{cover=false;drawDay()}};
-const drawDay=()=>{drawSky();showGames();$('s-pals').hidden=cover;if(cover)return drawCover();if(TEST)drawTest();const n=dayNo(),r=store.days[n],k=gameOf(n),f=friend(n),mon=n-mod(dateOf(n).getUTCDay()-1,7),list=met();
+const drawCover=()=>{const n=dayNo();$('today').innerHTML=`<div><h2>${t('today')}</h2><p>${dateText(n,{weekday:'long',day:'numeric',month:'long'})}</p></div><div class="go2"><div class="links"><a class="open" target="_blank" rel="noopener">${t('d_play')}</a><a class="open farm" target="_blank" rel="noopener">${t('visit')}</a></div><p class="say">${t('own_win')}</p></div><div class="face dark" aria-hidden="true">${portrait(friend(n))}</div><div class="mine"><button id="b-here">${t('here')}</button></div>`;
+const home0=location.href.split('#')[0];document.querySelector('#today .open').href=home0;document.querySelector('#today .farm').href=home0+'#my-farm';$('b-here').onclick=()=>{cover=false;drawDay()}};
+const drawDay=()=>{drawSky();showGames();$('s-pals').hidden=cover;document.documentElement.classList.toggle('cover',cover);if(cover)return drawCover();if(TEST)drawTest();const n=dayNo(),r=store.days[n],k=gameOf(n),f=friend(n),mon=n-mod(dateOf(n).getUTCDay()-1,7),list=met();
 const wk=[...Array(7)].map((_,i)=>mon+i),cnt=wk.filter(d=>store.days[d]).length;
 $('today').innerHTML=`<div><h2>${t('today')}</h2><p>${dateText(n,{weekday:'long',day:'numeric',month:'long'})}</p>${r?`<h3>${t('d_meet',f.name)}</h3><p class="say">${t('d_next',t(gameOf(n+1)))}</p><button class="go" id="b-share0">${t('share')}</button>`:`<button class="go" id="b-day">${t('d_play')}</button>`}</div><div class="face${r?'':' dark'}"${r?'':' aria-hidden="true"'}>${portrait(f)}</div><div class="mine" id="shared0" hidden></div>
 <div class="week"><span>${t('week',cnt)}</span><ol aria-hidden="true">${wk.map(d=>`<li class="${store.days[d]?'on':''}${d===n?' now':''}">${dateText(d,{weekday:'narrow'})}<i>${store.days[d]?portrait(friend(d)):''}</i></li>`).join('')}</ol><span class="all">${t('alldays',list.length)}</span></div>`;
@@ -605,6 +609,9 @@ setInterval(()=>{if(!$('home').hidden)drawSky()},3e5);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('home').hidden)drawDay()});
 $('lang').onclick=e=>{const b=e.target.closest('button');if(!b)return;L=+b.dataset.i;try{localStorage.setItem('farm-lang',LANGS[L][0])}catch{}draw();$('lang').children[L].focus({preventScroll:true})};
 draw();count();
+/* the website's "Visit my farm" link lands on the meadow */
+const toFarm=()=>{if(location.hash==='#my-farm'&&!$('home').hidden&&!cover)$('s-pals').scrollIntoView({block:'start'})};
+toFarm();document.fonts?.ready.then(toFarm);addEventListener('hashchange',toFarm);
 }
 </script>
 </body></html>
